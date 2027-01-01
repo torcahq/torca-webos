@@ -63,7 +63,7 @@ jobs:
           docker build --no-cache -t "$IMAGE:$VERSION-$ARCH"
           --label "org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY"
           --label "org.opencontainers.image.version=$VERSION"
-          --label "org.opencontainers.image.licenses=Apache-2.0" .
+          --label "org.opencontainers.image.licenses=AGPL-3.0-only" .
       # The checksum is a job output: no later job can change what gets published.
       - id: save
         name: Save it, with its checksum and size

@@ -2,7 +2,7 @@
 
 The web app for [torca](https://github.com/torcahq/torca). See what your machines work on, approve and order tickets, and manage queues, from a browser.
 
-- Free and open source (Apache-2.0). You run it yourself, with your own accounts and your own database.
+- Free and open source (AGPL-3.0). You run it yourself, with your own accounts and your own database.
 - No account with us, and no telemetry: it sends nothing to anybody.
 - It needs torca. A torca **Bridge** on your machine sends its data to this app.
 
@@ -147,14 +147,17 @@ Nobody can sign up. An admin adds users under **Settings → Users** and gives t
 
 ## License
 
-Apache-2.0
+[AGPL-3.0](LICENSE) (GNU Affero General Public License, version 3): free to use, change and host yourself, forever. If you
+pass torca webOS on, or let others use your changed version over a network, you must offer them its source code under the
+same license. 1.0.0 and earlier versions were released under Apache-2.0 and stay available under it.
 
 ### Using torca at work?
 
-torca is free for everyone, including companies. You do not need permission.
+Companies can use torca webOS for free under the same license, and you do not need to ask. We would love to hear from you,
+though: [hello@torcahq.com](mailto:hello@torcahq.com).
 
-If your company uses it, we would love to hear from you: [hello@torcahq.com](mailto:hello@torcahq.com). Write to us too
-if you need support, a custom feature or a written agreement.
+If the AGPL does not fit your company, or you want to build torca webOS into a product or service of your own without sharing
+your source, write to us for a separate written license. Write to us for support or a custom feature too.
 
-The license covers the code, not the names. Please do not use "torca", "torca webOS" or "torca HQ", or the logo, for your
-own product or hosted service without our written permission.
+The license does not cover the names. Please do not use "torca", "torca webOS" or "torca HQ", or the logos, for your own
+product or hosted service without our written permission.
