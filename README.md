@@ -148,3 +148,13 @@ Nobody can sign up. An admin adds users under **Settings → Users** and gives t
 ## License
 
 Apache-2.0
+
+### Using torca at work?
+
+torca is free for everyone, including companies. You do not need permission.
+
+If your company uses it, we would love to hear from you: [hello@torcahq.com](mailto:hello@torcahq.com). Write to us too
+if you need support, a custom feature or a written agreement.
+
+The license covers the code, not the names. Please do not use "torca", "torca webOS" or "torca HQ", or the logo, for your
+own product or hosted service without our written permission.
