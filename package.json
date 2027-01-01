@@ -1,6 +1,6 @@
 {
   "name": "torca-webos",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Self-hosted web UI for torca: see and steer your ticket queues, runs and machines.",
   "license": "AGPL-3.0-only",
   "private": true,
