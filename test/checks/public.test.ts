@@ -4,7 +4,7 @@ import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
-const ALLOWED = /@(([\w-]+\.)*example\.(com|org|net)|users\.noreply\.github\.com)$|^(git|tok3n)@github\.com$|\.(invalid|local|test)$/i;
+const ALLOWED = /@(([\w-]+\.)*example\.(com|org|net)|users\.noreply\.github\.com)$|^(git|tok3n)@github\.com$|^hello@torcahq\.com$|\.(invalid|local|test)$/i;
 /** GitHub tokens, Anthropic keys (they hold hyphens), private keys. */
 const KEYS = /\b(?:gh[opsur]_\w{16,}|github_pat_\w{16,}|sk-ant-[\w-]{16,})|-----BEGIN [A-Z ]*PRIVATE KEY-----/g;
 const files = execFileSync("git", ["ls-files", "-z"], { encoding: "utf8" })

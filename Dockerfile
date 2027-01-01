@@ -17,6 +17,7 @@ ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 HOST=0.0.0.0 PORT=3310 TORCA_W
 # pg_dump, pg_restore and psql, for `torca-webos backup` and `restore` and the backup before a migration
 RUN apk add --no-cache postgresql19-client && mkdir /data && chown node:node /data
 COPY --from=build --chown=node:node /app/.next/standalone ./
+COPY --chown=node:node LICENSE NOTICE ./
 COPY --from=build --chown=node:node /app/.next/static ./.next/static
 COPY --from=build --chown=node:node /extra/node_modules ./node_modules
 COPY --from=build --chown=node:node /app/db ./db

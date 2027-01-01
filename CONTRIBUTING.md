@@ -42,3 +42,9 @@ Either mistake breaks a database and says nothing. `npm test` therefore checks t
 - every SQL file is in `db/migrations/meta/_journal.json`, and every journal entry has its file;
 - each `when` is larger than all before it (if you merged another migration first, regenerate yours);
 - each file's SHA-256 is the one in `db/migrations/checksums.json`.
+
+## License
+
+By contributing, you agree that your contributions are licensed under the [GNU Affero General Public License, version
+3](LICENSE), the same license as the project. You also allow the owner of the torca project to offer your contribution
+under other license terms, such as a commercial license. You keep the copyright to your work.
