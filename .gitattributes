@@ -1,0 +1,2 @@
+# Migrations are checked byte by byte (db/migrations/checksums.json), also on Windows.
+db/migrations/** text eol=lf

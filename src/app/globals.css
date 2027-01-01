@@ -1,0 +1,132 @@
+@import "@fontsource-variable/instrument-sans";
+@import "@fontsource-variable/jetbrains-mono";
+@import "tailwindcss";
+
+/*
+ * torca UI tokens (light only).
+ * Status hues mean status and nothing else. Violet is selection, focus and links.
+ * Charts use slate and violet steps, never a status hue, unless the chart is about status.
+ */
+@theme {
+  --font-sans: "Instrument Sans Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
+
+  --color-canvas: #f3f5f8;
+  --color-paper: #f3f5f8;
+  --color-surface: #ffffff;
+  --color-sunken: #f7f8fa;
+  --color-ink: #0f1a2a;
+  --color-ink-2: #4f5b6d;
+  --color-ink-3: #7c8697;
+  /* grey for small text: 4.7:1 or more on surface, sunken, canvas and the tinted backgrounds (ink-3 is 3.7:1 on white) */
+  --color-ink-small: #5f6b7e;
+  --color-line: #e2e6ec;
+  --color-rule: #eef0f4;
+
+  --color-accent: #5b47e0;
+  --color-accent-2: #8f80ee;
+  --color-accent-3: #c9c1f7;
+  --color-accent-bg: #f1effd;
+  --color-focus: #5b47e0;
+
+  --color-slate-a: #334155;
+  --color-slate-b: #94a3b8;
+  --color-slate-c: #cbd5e1;
+
+  /* charts only: soft fills in a fixed order, checked for colour-blind readers in this order (docs/ui-rules.md) */
+  --color-chart-1: #9a8bf3;
+  --color-chart-2: #e0a040;
+  --color-chart-3: #5aaeea;
+  --color-chart-4: #ee86ae;
+  --color-chart-rest: #c9cfda;
+  --color-chart-ok: #4db58a;
+  --color-chart-declined: #dda243;
+  --color-chart-same: #c9cfda;
+  --color-chart-failed: #ee8f86;
+  /* a measure of all queues (run time, ready tickets): no queue has these */
+  --color-chart-all: #00909a;
+  --color-chart-all-2: #38c4cb;
+
+  /* the phases of a run, in order (src/ui/phases.tsx): nothing else uses them */
+  --color-phase-claimed: #ee86ae;
+  --color-phase-preparing: #e0a040;
+  --color-phase-agent: #5aaeea;
+  --color-phase-verifying: #8a74ee;
+  --color-phase-publishing: #5cc0a0;
+
+  --color-working: #1d63d8;
+  --color-working-bg: #e8f0fd;
+  --color-good: #17804a;
+  --color-good-bg: #e3f4ea;
+  --color-waiting: #5b6470;
+  --color-waiting-bg: #eef0f3;
+  --color-person: #9a5a00;
+  --color-person-bg: #fdf0da;
+  --color-wrong: #c0271b;
+  --color-wrong-bg: #fdeae7;
+  --color-ended: #6b7380;
+
+  --shadow-card: 0 1px 0 rgb(15 26 42 / 0.04), 0 1px 3px rgb(15 26 42 / 0.06);
+}
+
+:root {
+  color-scheme: light;
+}
+
+body {
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Moving dots on live links of the map. */
+@keyframes flow {
+  to {
+    stroke-dashoffset: -24;
+  }
+}
+.flow {
+  stroke-dasharray: 2 10;
+  animation: flow 1.2s linear infinite;
+}
+/* Slow dots: a connected link that is only polling. */
+.flow-slow {
+  stroke-dasharray: 2 22;
+  animation: flow-slow 3s linear infinite;
+}
+@keyframes flow-slow {
+  to {
+    stroke-dashoffset: -48;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* the current phase of a run (StageTrack): its outline fills from the left, stays full for a moment, and starts again */
+@keyframes phase-fill {
+  from { transform: scaleX(0); }
+  70%, to { transform: scaleX(1); }
+}
+.phase-fill { transform-origin: left; animation: phase-fill 1.8s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .phase-fill { animation: none; transform: scaleX(0.5); }
+}

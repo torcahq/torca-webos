@@ -1,0 +1,18 @@
+{
+  "as_of": "2026-12-01T12:00:00.000Z",
+  "budgets_at": "2026-12-01T12:00:00.000Z",
+  "budgets": [],
+  "pauses": [],
+  "routes": [
+    {
+      "route": "default",
+      "unstarted": 0,
+      "seen_at": "2026-12-01T12:00:00.000Z"
+    },
+    {
+      "route": "nightly",
+      "unstarted": 0,
+      "seen_at": "2026-12-01T12:00:00.000Z"
+    }
+  ]
+}

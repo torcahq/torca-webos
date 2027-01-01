@@ -1,0 +1,42 @@
+# Optional: https for torca webOS, with no proxy of your own.
+# A Bridge on another machine can only send over https.
+#
+# Use it with the main file:
+#   docker compose -f compose.yml -f compose.https.yml up -d --wait
+# Put this in the .env file next to these files:
+#   TORCA_DOMAIN=torca.example.com
+#
+# Before you start:
+# - The name in TORCA_DOMAIN must point to this machine.
+# - Ports 80 and 443 must be reachable from the internet. Caddy needs
+#   them to get a free certificate.
+#
+# If you already have your own proxy, you do not need this file.
+# Certificates are kept in the Docker volume torca-webos_caddy. Keep it
+# when you update, or a new certificate is asked for.
+
+services:
+  web:
+    environment:
+      TORCA_WEB_URL: https://${TORCA_DOMAIN:?Set TORCA_DOMAIN in .env, for example TORCA_DOMAIN=torca.example.com}
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    command: caddy reverse-proxy --from ${TORCA_DOMAIN:?Set TORCA_DOMAIN in .env, for example TORCA_DOMAIN=torca.example.com} --to web:3310
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - caddy:/data
+    depends_on:
+      web:
+        condition: service_healthy
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+
+volumes:
+  caddy:

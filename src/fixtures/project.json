@@ -1,0 +1,44 @@
+{
+  "as_of": "2026-12-16T10:00:00Z",
+  "project": {
+    "bridge_id": "00000000-0000-4000-8000-000000000001",
+    "name": "web",
+    "queue": {
+      "id": "q_7fk2mz",
+      "name": "fast-lane"
+    },
+    "weight": 2,
+    "max_running": 3,
+    "running": 1,
+    "ready": 4,
+    "held": 12,
+    "set_by": "cloud:admin",
+    "set_at": "2026-12-16T09:40:00Z",
+    "digest": "5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e",
+    "has_state": true
+  },
+  "address": "https://github.com/acme/web",
+  "base_branch": "main",
+  "publisher": "github",
+  "line": [
+    {
+      "id": 126,
+      "title": "Add retry to the export job",
+      "position": 1,
+      "starts_at": "2026-12-16T10:12:00Z"
+    }
+  ],
+  "history": {
+    "total": 1,
+    "rows": [
+      {
+        "at": "2026-12-16T09:40:00Z",
+        "kind": "cloud.project_set",
+        "by": "cloud:admin",
+        "changed": [
+          "weight"
+        ]
+      }
+    ]
+  }
+}

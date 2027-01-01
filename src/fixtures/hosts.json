@@ -1,0 +1,107 @@
+{
+  "as_of": "2026-12-01T12:00:00.000Z",
+  "slots": {
+    "used": 0,
+    "total": 32,
+    "hosts_reporting": 2
+  },
+  "hosts": [
+    {
+      "name": "worker-1",
+      "status": "idle",
+      "bridge_id": "11111111-1111-4111-8111-111111111111",
+      "reason": null,
+      "accepting": true,
+      "draining": false,
+      "stale": false,
+      "slots_used": 0,
+      "slots_limit": 16,
+      "slots_max": 16,
+      "cpu_pct": 12.5,
+      "mem_pct": 41.0,
+      "memory_free_gb": 20.0,
+      "memory_total_gb": 32.0,
+      "busy": false,
+      "busy_reason": null,
+      "why": null,
+      "settings": {
+        "limit": 16,
+        "slots_mode": "auto",
+        "busy_above_pct": 70,
+        "resume_below_pct": 60,
+        "min_free_disk_gb": 20,
+        "min_free_ram_gb": 4,
+        "start_step": 2,
+        "start_settle_s": 60,
+        "capabilities": [
+          "claude",
+          "git"
+        ],
+        "allowed_repos": [
+          "example-org/web"
+        ],
+        "from_file": [
+          "limit",
+          "allowed_repos"
+        ]
+      },
+      "scratch_free_gb": 200.0,
+      "report_age_s": 6,
+      "runners": [
+        {
+          "name": "claude",
+          "available": true,
+          "authenticated": true,
+          "auth_failed_at": null,
+          "version": "2.1.4",
+          "type": "claude_agent"
+        }
+      ],
+      "tools": {
+        "ok": false,
+        "text": "missing: bun, psql (route web)"
+      },
+      "seen_at": "2026-12-01T12:00:00.000Z",
+      "report_at": "2026-12-01T12:00:00.000Z",
+      "version": "0.19.2",
+      "disk_total_gb": 480.0
+    },
+    {
+      "name": "worker-2",
+      "status": "idle",
+      "bridge_id": "11111111-1111-4111-8111-111111111111",
+      "reason": null,
+      "accepting": true,
+      "draining": false,
+      "stale": false,
+      "slots_used": 0,
+      "slots_limit": 16,
+      "slots_max": null,
+      "cpu_pct": null,
+      "mem_pct": null,
+      "memory_free_gb": 40.0,
+      "memory_total_gb": 64.0,
+      "busy": null,
+      "busy_reason": null,
+      "why": null,
+      "settings": null,
+      "scratch_free_gb": 400.0,
+      "report_age_s": 24,
+      "runners": [
+        {
+          "name": "claude",
+          "available": true,
+          "authenticated": true,
+          "auth_failed_at": null,
+          "version": "2.1.4",
+          "type": "claude_agent"
+        }
+      ],
+      "tools": null,
+      "seen_at": "2026-12-01T12:00:00.000Z",
+      "report_at": "2026-12-01T12:00:00.000Z",
+      "version": "0.19.2",
+      "disk_total_gb": 480.0
+    }
+  ]
+}

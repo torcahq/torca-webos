@@ -1,0 +1,66 @@
+{
+  "as_of": "2026-12-16T10:00:00Z",
+  "queues": [
+    {
+      "id": "q_7fk2mz",
+      "page": "fast-lane",
+      "bridge_id": "00000000-0000-4000-8000-000000000001",
+      "name": "fast-lane",
+      "priority": "high",
+      "weight": 2,
+      "share_pct": 66.7,
+      "max_running": 3,
+      "route": null,
+      "default": false,
+      "paused": false,
+      "projects": [
+        "web"
+      ],
+      "running": 1,
+      "ready": 2,
+      "held": 0,
+      "changed_at": "2026-12-16T09:58:00Z",
+      "changed_by": "cloud:admin",
+      "deleted_at": null,
+      "closed_at": null,
+      "old_names": {
+        "brisk-otter": "2027-01-15T09:58:00Z"
+      },
+      "tags": [
+        "billing",
+        "nightly"
+      ],
+      "in_review": 1,
+      "blocked": 0,
+      "stuck": 0,
+      "needs_attention": false
+    },
+    {
+      "id": "q_0default",
+      "page": "default",
+      "bridge_id": "00000000-0000-4000-8000-000000000001",
+      "name": "default",
+      "priority": "normal",
+      "weight": 1,
+      "share_pct": 100.0,
+      "max_running": null,
+      "route": null,
+      "default": true,
+      "paused": false,
+      "projects": [],
+      "running": 0,
+      "ready": 1,
+      "held": 1,
+      "changed_at": null,
+      "changed_by": null,
+      "deleted_at": null,
+      "closed_at": null,
+      "old_names": {},
+      "tags": [],
+      "in_review": null,
+      "blocked": null,
+      "stuck": null,
+      "needs_attention": false
+    }
+  ]
+}

@@ -1,0 +1,5251 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "torca.cloud/1",
+  "description": "Messages of the torca Cloud connector protocol (docs/cloud-protocol.md).",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/Hello"
+    },
+    {
+      "$ref": "#/$defs/HelloAnswer"
+    },
+    {
+      "$ref": "#/$defs/Sync"
+    },
+    {
+      "$ref": "#/$defs/SyncAnswer"
+    },
+    {
+      "$ref": "#/$defs/Logs"
+    },
+    {
+      "$ref": "#/$defs/LogsAnswer"
+    },
+    {
+      "$ref": "#/$defs/Rotate"
+    },
+    {
+      "$ref": "#/$defs/RotateAnswer"
+    },
+    {
+      "$ref": "#/$defs/Bye"
+    },
+    {
+      "$ref": "#/$defs/ByeAnswer"
+    },
+    {
+      "$ref": "#/$defs/RefusalAnswer"
+    }
+  ],
+  "x-torca-kinds": {
+    "budget": "#/$defs/BudgetData",
+    "host": "#/$defs/HostData",
+    "merge_cause": "#/$defs/MergeCauseData",
+    "merge_entry": "#/$defs/MergeEntryData",
+    "merge_lane": "#/$defs/MergeLaneData",
+    "merge_run": "#/$defs/MergeRunData",
+    "notice": "#/$defs/NoticeData",
+    "pause": "#/$defs/PauseData",
+    "plan": "#/$defs/PlanData",
+    "project": "#/$defs/ProjectData",
+    "queue": "#/$defs/QueueData",
+    "quota": "#/$defs/QuotaData",
+    "repo": "#/$defs/RepoData",
+    "result": "#/$defs/ResultData",
+    "run": "#/$defs/RunData",
+    "sample": "#/$defs/SampleData",
+    "ticket": "#/$defs/TicketData",
+    "ticket_text": "#/$defs/TicketTextData",
+    "tqueue": "#/$defs/TicketQueueData"
+  },
+  "x-torca-requests": {
+    "host.labels": "#/$defs/SetHostLabelsArgs",
+    "pause_host": "#/$defs/PauseHostArgs",
+    "project.set": "#/$defs/SetProjectArgs",
+    "queue.add": "#/$defs/AddQueueArgs",
+    "queue.assign": "#/$defs/AssignQueueArgs",
+    "queue.delete": "#/$defs/DeleteQueueArgs",
+    "queue.pause": "#/$defs/PauseQueueArgs",
+    "queue.rename": "#/$defs/RenameQueueArgs",
+    "queue.restore": "#/$defs/RestoreQueueArgs",
+    "queue.resume": "#/$defs/ResumeQueueArgs",
+    "queue.set": "#/$defs/SetQueueArgs",
+    "resume_host": "#/$defs/ResumeHostArgs",
+    "ticket.approve": "#/$defs/ApproveTicketsArgs",
+    "ticket.hold": "#/$defs/HoldTicketsArgs",
+    "ticket.move": "#/$defs/MoveTicketArgs",
+    "ticket.set_priority": "#/$defs/SetPriorityArgs"
+  },
+  "$defs": {
+    "AddQueueArgs": {
+      "additionalProperties": false,
+      "description": "``queue.add``: the same as ``torca queue add`` (and ``assign`` of ``projects``), in one\ntransaction. torca draws the name: ``name`` is accepted from an older web app and not used.",
+      "properties": {
+        "name": {
+          "anyOf": [
+            {
+              "description": "A new queue name; the Bridge checks it as `torca queue` does.",
+              "maxLength": 64,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Not used: torca draws the name; the answer gives it.",
+          "title": "Name"
+        },
+        "priority": {
+          "default": "normal",
+          "enum": [
+            "high",
+            "normal",
+            "low"
+          ],
+          "title": "Priority",
+          "type": "string"
+        },
+        "weight": {
+          "default": 1,
+          "exclusiveMaximum": 2147483648,
+          "minimum": 1,
+          "title": "Weight",
+          "type": "integer"
+        },
+        "max_running": {
+          "anyOf": [
+            {
+              "exclusiveMaximum": 2147483648,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Max Running"
+        },
+        "projects": {
+          "items": {
+            "description": "A project name.",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$",
+            "type": "string"
+          },
+          "maxItems": 50,
+          "title": "Projects",
+          "type": "array"
+        },
+        "machines": {
+          "anyOf": [
+            {
+              "const": "any",
+              "type": "string"
+            },
+            {
+              "items": {
+                "description": "`host:<name>` or `label:<label>`.",
+                "maxLength": 68,
+                "pattern": "^(host:[A-Za-z0-9][A-Za-z0-9._-]{0,62}|label:[a-z0-9]+(-[a-z0-9]+)*)$",
+                "type": "string"
+              },
+              "maxItems": 50,
+              "minItems": 1,
+              "type": "array"
+            }
+          ],
+          "default": "any",
+          "description": "The machines the queue may use: `any`, or hosts and labels (a host matches when its name or one of its labels is listed).",
+          "title": "Machines"
+        },
+        "base": {
+          "anyOf": [
+            {
+              "description": "A branch name, no spaces, not starting with `-`; `none` clears it.",
+              "maxLength": 255,
+              "pattern": "^[^\\s-][^\\s]*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The base branch of the queue's tickets that name none; null or `none`: the project's.",
+          "title": "Base"
+        }
+      },
+      "title": "AddQueueArgs",
+      "type": "object"
+    },
+    "ApproveTicketsArgs": {
+      "additionalProperties": false,
+      "description": "``ticket.approve``: make held tickets ready, each only if its text still has ``digest``.\n\nThe same as ``torca ticket approve``. An id may be named twice only with the same digest.",
+      "properties": {
+        "tickets": {
+          "items": {
+            "$ref": "#/$defs/ApprovedTicket"
+          },
+          "maxItems": 50,
+          "minItems": 1,
+          "title": "Tickets",
+          "type": "array"
+        }
+      },
+      "required": [
+        "tickets"
+      ],
+      "title": "ApproveTicketsArgs",
+      "type": "object"
+    },
+    "ApprovedTicket": {
+      "additionalProperties": false,
+      "description": "One ticket to approve and the digest of the text the person approved. Strict, like the\narguments it is part of.",
+      "properties": {
+        "id": {
+          "description": "A ticket id.",
+          "exclusiveMaximum": 9223372036854775808,
+          "minimum": 1,
+          "title": "Id",
+          "type": "integer"
+        },
+        "digest": {
+          "description": "The `digest` of the ticket's text as the person saw it (record `ticket`).",
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Digest",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "digest"
+      ],
+      "title": "ApprovedTicket",
+      "type": "object"
+    },
+    "AssignQueueArgs": {
+      "additionalProperties": false,
+      "description": "``queue.assign``: the same as ``torca queue assign``; at least one project or ticket.",
+      "properties": {
+        "queue": {
+          "description": "A queue id (record `tqueue`).",
+          "pattern": "^q_[a-z0-9]{1,32}$",
+          "title": "Queue",
+          "type": "string"
+        },
+        "projects": {
+          "items": {
+            "description": "A project name.",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$",
+            "type": "string"
+          },
+          "maxItems": 50,
+          "title": "Projects",
+          "type": "array"
+        },
+        "ticket_ids": {
+          "items": {
+            "description": "A ticket id.",
+            "exclusiveMaximum": 9223372036854775808,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "maxItems": 50,
+          "title": "Ticket Ids",
+          "type": "array"
+        }
+      },
+      "required": [
+        "queue"
+      ],
+      "title": "AssignQueueArgs",
+      "type": "object"
+    },
+    "BudgetData": {
+      "description": "A budget. Key: ``<scope>/<period>``, e.g. ``global/day``. A queue's budget windows are in the\n``tqueue`` record; a project has none (LEAN-QUEUE-CONTROLS), so none is sent for a project.",
+      "properties": {
+        "scope": {
+          "description": "`global` …",
+          "minLength": 1,
+          "title": "Scope",
+          "type": "string"
+        },
+        "period": {
+          "description": "`day`, `month` …",
+          "minLength": 1,
+          "title": "Period",
+          "type": "string"
+        },
+        "limit_usd": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Limit Usd"
+        },
+        "spent_usd": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Spent Usd",
+          "type": "number"
+        },
+        "resets_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Resets At"
+        },
+        "exceeded": {
+          "default": false,
+          "title": "Exceeded",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "scope",
+        "period"
+      ],
+      "title": "BudgetData",
+      "type": "object"
+    },
+    "Bye": {
+      "description": "``/connect/v1/bye``: the connector stops on purpose.",
+      "properties": {
+        "schema": {
+          "default": "torca.cloud/1",
+          "title": "Schema",
+          "type": "string"
+        },
+        "message": {
+          "const": "bye",
+          "default": "bye",
+          "title": "Message",
+          "type": "string"
+        },
+        "reason": {
+          "default": "",
+          "title": "Reason",
+          "type": "string"
+        },
+        "clock": {
+          "format": "date-time",
+          "title": "Clock",
+          "type": "string"
+        }
+      },
+      "required": [
+        "clock"
+      ],
+      "title": "Bye",
+      "type": "object"
+    },
+    "ByeAnswer": {
+      "description": "Answer to ``bye``: nothing but the acknowledgement.",
+      "properties": {
+        "schema": {
+          "default": "torca.cloud/1",
+          "title": "Schema",
+          "type": "string"
+        },
+        "message": {
+          "const": "bye_answer",
+          "default": "bye_answer",
+          "title": "Message",
+          "type": "string"
+        }
+      },
+      "title": "ByeAnswer",
+      "type": "object"
+    },
+    "DeleteQueueArgs": {
+      "additionalProperties": false,
+      "description": "``queue.delete``: the same as ``torca queue rm``.",
+      "properties": {
+        "queue": {
+          "description": "A queue id (record `tqueue`).",
+          "pattern": "^q_[a-z0-9]{1,32}$",
+          "title": "Queue",
+          "type": "string"
+        }
+      },
+      "required": [
+        "queue"
+      ],
+      "title": "DeleteQueueArgs",
+      "type": "object"
+    },
+    "EventPosition": {
+      "description": "The last event id per table, under one epoch.",
+      "properties": {
+        "events": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Events",
+          "type": "integer"
+        },
+        "ticket_events": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Ticket Events",
+          "type": "integer"
+        }
+      },
+      "title": "EventPosition",
+      "type": "object"
+    },
+    "EventRow": {
+      "description": "One row of ``events`` or ``ticket_events``, a fact in order (SPEC-R3-UI §3.4).\n\nUnique per Bridge on ``(epoch, table, id)``; ``epoch`` is the message's. The connector puts\nonly allow-listed ``data`` fields in; an event type it does not know is sent as type, time and\nids only (SPEC-R3-UI §4.3).",
+      "properties": {
+        "table": {
+          "description": "`events` or `ticket_events`.",
+          "minLength": 1,
+          "title": "Table",
+          "type": "string"
+        },
+        "id": {
+          "minimum": 1,
+          "title": "Id",
+          "type": "integer"
+        },
+        "time": {
+          "format": "date-time",
+          "title": "Time",
+          "type": "string"
+        },
+        "type": {
+          "minLength": 1,
+          "title": "Type",
+          "type": "string"
+        },
+        "ticket_id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ticket Id"
+        },
+        "job_key": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Job Key"
+        },
+        "actor": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Actor"
+        },
+        "data": {
+          "additionalProperties": true,
+          "title": "Data",
+          "type": "object"
+        }
+      },
+      "required": [
+        "table",
+        "id",
+        "time",
+        "type"
+      ],
+      "title": "EventRow",
+      "type": "object"
+    },
+    "Expect": {
+      "description": "What the person saw when they asked (SPEC-R3-UI §6.4). Only the fields given are checked.\n\nA service must not rely on an ``expect`` field added in a later minor with a Bridge whose\n``hello`` names an older torca: an older Bridge ignores fields it does not know.\n\n``state`` is a ticket state this torca knows: a request with another one does not match the\nschema and is refused as ``bad_request`` (that request only, see :class:`SyncAnswer`).",
+      "properties": {
+        "state": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ItemState"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "changed_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Changed At"
+        },
+        "digest": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Digest"
+        },
+        "pause_changed_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Pause Changed At"
+        }
+      },
+      "title": "Expect",
+      "type": "object"
+    },
+    "Hello": {
+      "description": "``/connect/v1/hello``: who is calling, sent at start and after a ``resync``.",
+      "properties": {
+        "schema": {
+          "default": "torca.cloud/1",
+          "title": "Schema",
+          "type": "string"
+        },
+        "message": {
+          "const": "hello",
+          "default": "hello",
+          "title": "Message",
+          "type": "string"
+        },
+        "protocols": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Protocols",
+          "type": "array"
+        },
+        "torca_version": {
+          "minLength": 1,
+          "title": "Torca Version",
+          "type": "string"
+        },
+        "installation": {
+          "minLength": 1,
+          "title": "Installation",
+          "type": "string"
+        },
+        "epoch": {
+          "minLength": 1,
+          "title": "Epoch",
+          "type": "string"
+        },
+        "instance_id": {
+          "description": "New on each start of the connector.",
+          "minLength": 1,
+          "title": "Instance Id",
+          "type": "string"
+        },
+        "policy": {
+          "$ref": "#/$defs/Policy"
+        },
+        "clock": {
+          "format": "date-time",
+          "title": "Clock",
+          "type": "string"
+        }
+      },
+      "required": [
+        "torca_version",
+        "installation",
+        "epoch",
+        "instance_id",
+        "clock"
+      ],
+      "title": "Hello",
+      "type": "object"
+    },
+    "HelloAnswer": {
+      "description": "Answer to ``hello``.",
+      "properties": {
+        "schema": {
+          "default": "torca.cloud/1",
+          "title": "Schema",
+          "type": "string"
+        },
+        "message": {
+          "const": "hello_answer",
+          "default": "hello_answer",
+          "title": "Message",
+          "type": "string"
+        },
+        "protocol": {
+          "default": "torca.cloud/1",
+          "description": "The version both sides will speak.",
+          "title": "Protocol",
+          "type": "string"
+        },
+        "bridge_id": {
+          "minLength": 1,
+          "title": "Bridge Id",
+          "type": "string"
+        },
+        "bridge_name": {
+          "default": "",
+          "title": "Bridge Name",
+          "type": "string"
+        },
+        "scopes": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Scopes",
+          "type": "array"
+        },
+        "keys": {
+          "items": {
+            "$ref": "#/$defs/SigningKey"
+          },
+          "title": "Keys",
+          "type": "array"
+        },
+        "intervals": {
+          "$ref": "#/$defs/Intervals"
+        },
+        "limits": {
+          "$ref": "#/$defs/Limits"
+        },
+        "position": {
+          "$ref": "#/$defs/EventPosition"
+        },
+        "clock": {
+          "format": "date-time",
+          "title": "Clock",
+          "type": "string"
+        }
+      },
+      "required": [
+        "bridge_id",
+        "clock"
+      ],
+      "title": "HelloAnswer",
+      "type": "object"
+    },
+    "HoldTicketsArgs": {
+      "additionalProperties": false,
+      "description": "``ticket.hold``: hold ready tickets again; the same as ``torca ticket hold``.",
+      "properties": {
+        "ticket_ids": {
+          "items": {
+            "description": "A ticket id.",
+            "exclusiveMaximum": 9223372036854775808,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "maxItems": 50,
+          "minItems": 1,
+          "title": "Ticket Ids",
+          "type": "array"
+        }
+      },
+      "required": [
+        "ticket_ids"
+      ],
+      "title": "HoldTicketsArgs",
+      "type": "object"
+    },
+    "HostData": {
+      "description": "A worker host. Key: the host name.\n\n``report_at`` is the time of the last report, not its age, so an idle host does not look\nchanged on every sync (R3-COLPOOL).",
+      "properties": {
+        "host": {
+          "minLength": 1,
+          "title": "Host",
+          "type": "string"
+        },
+        "version": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Version"
+        },
+        "report_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Report At"
+        },
+        "accepting": {
+          "title": "Accepting",
+          "type": "boolean"
+        },
+        "draining": {
+          "default": false,
+          "title": "Draining",
+          "type": "boolean"
+        },
+        "slots_used": {
+          "minimum": 0,
+          "title": "Slots Used",
+          "type": "integer"
+        },
+        "slots_limit": {
+          "minimum": 0,
+          "title": "Slots Limit",
+          "type": "integer"
+        },
+        "disk_free_gb": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Disk Free Gb"
+        },
+        "disk_total_gb": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Disk Total Gb"
+        },
+        "memory_free_gb": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Memory Free Gb"
+        },
+        "memory_total_gb": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Memory Total Gb"
+        },
+        "guards": {
+          "items": {
+            "$ref": "#/$defs/HostGuard"
+          },
+          "title": "Guards",
+          "type": "array"
+        },
+        "runners": {
+          "items": {
+            "$ref": "#/$defs/HostRunner"
+          },
+          "title": "Runners",
+          "type": "array"
+        },
+        "capabilities": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Capabilities",
+          "type": "array"
+        },
+        "slots_max": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Slots Max"
+        },
+        "cpu_pct": {
+          "anyOf": [
+            {
+              "maximum": 100,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cpu Pct"
+        },
+        "mem_pct": {
+          "anyOf": [
+            {
+              "maximum": 100,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Mem Pct"
+        },
+        "busy": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Busy"
+        },
+        "busy_reason": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Busy Reason"
+        },
+        "labels": {
+          "description": "Labels a person gave the host (QUEUES-MACHINES).",
+          "items": {
+            "type": "string"
+          },
+          "title": "Labels",
+          "type": "array"
+        },
+        "settings": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/HostSettingsData"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "host",
+        "accepting",
+        "slots_used",
+        "slots_limit"
+      ],
+      "title": "HostData",
+      "type": "object"
+    },
+    "HostGuard": {
+      "description": "The last result of one guard on the host.",
+      "properties": {
+        "name": {
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "ok": {
+          "title": "Ok",
+          "type": "boolean"
+        },
+        "detail": {
+          "default": "",
+          "title": "Detail",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "ok"
+      ],
+      "title": "HostGuard",
+      "type": "object"
+    },
+    "HostRunner": {
+      "description": "One runner on the host. Login state is only yes or no (SPEC-R3-UI §7.1).",
+      "properties": {
+        "name": {
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "type": {
+          "minLength": 1,
+          "title": "Type",
+          "type": "string"
+        },
+        "available": {
+          "title": "Available",
+          "type": "boolean"
+        },
+        "authenticated": {
+          "title": "Authenticated",
+          "type": "boolean"
+        },
+        "auth_failed_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Auth Failed At"
+        },
+        "version": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Version"
+        }
+      },
+      "required": [
+        "name",
+        "type",
+        "available",
+        "authenticated"
+      ],
+      "title": "HostRunner",
+      "type": "object"
+    },
+    "HostSettingsData": {
+      "description": "Effective settings of the host; ``from_file`` names those ``host.toml`` sets, the rest are\ndefaults. No secrets (WORKER-CONFIG-SHOW).",
+      "properties": {
+        "limit": {
+          "minimum": 1,
+          "title": "Limit",
+          "type": "integer"
+        },
+        "slots_mode": {
+          "default": "",
+          "title": "Slots Mode",
+          "type": "string"
+        },
+        "busy_above_pct": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Busy Above Pct"
+        },
+        "resume_below_pct": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Resume Below Pct"
+        },
+        "min_free_disk_gb": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Min Free Disk Gb"
+        },
+        "min_free_ram_gb": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Min Free Ram Gb"
+        },
+        "start_step": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Start Step"
+        },
+        "start_settle_s": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Start Settle S"
+        },
+        "capabilities": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Capabilities",
+          "type": "array"
+        },
+        "allowed_repos": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Allowed Repos",
+          "type": "array"
+        },
+        "from_file": {
+          "items": {
+            "type": "string"
+          },
+          "title": "From File",
+          "type": "array"
+        }
+      },
+      "required": [
+        "limit"
+      ],
+      "title": "HostSettingsData",
+      "type": "object"
+    },
+    "Intervals": {
+      "description": "Sync intervals by state, in seconds (SPEC-R3-UI §3.5).",
+      "properties": {
+        "watched_s": {
+          "default": 3,
+          "minimum": 1,
+          "title": "Watched S",
+          "type": "integer"
+        },
+        "working_s": {
+          "default": 15,
+          "minimum": 1,
+          "title": "Working S",
+          "type": "integer"
+        },
+        "idle_s": {
+          "default": 30,
+          "minimum": 1,
+          "title": "Idle S",
+          "type": "integer"
+        }
+      },
+      "title": "Intervals",
+      "type": "object"
+    },
+    "ItemState": {
+      "description": "torca's view of a work item (SPEC §4.6).\n\n``retry`` is the internal hold left by ``release(to=\"retry\")``. A ``held`` item waits for a\nperson to approve it (SPEC §5.1b).",
+      "enum": [
+        "held",
+        "ready",
+        "claimed",
+        "running",
+        "in_review",
+        "done",
+        "blocked",
+        "cancelled",
+        "retry"
+      ],
+      "title": "ItemState",
+      "type": "string"
+    },
+    "Limits": {
+      "description": "Limits the service enforces (SPEC-R3-UI §3.4); sent in ``hello`` so they can change.",
+      "properties": {
+        "max_body_bytes": {
+          "default": 1048576,
+          "description": "After unpacking.",
+          "minimum": 1,
+          "title": "Max Body Bytes",
+          "type": "integer"
+        },
+        "max_records": {
+          "default": 500,
+          "description": "Records plus removed, per sync.",
+          "minimum": 1,
+          "title": "Max Records",
+          "type": "integer"
+        },
+        "max_events": {
+          "default": 500,
+          "minimum": 1,
+          "title": "Max Events",
+          "type": "integer"
+        },
+        "max_log_chunk_bytes": {
+          "default": 65536,
+          "minimum": 1,
+          "title": "Max Log Chunk Bytes",
+          "type": "integer"
+        },
+        "max_gap_events": {
+          "default": 50000,
+          "description": "Older events are skipped.",
+          "minimum": 1,
+          "title": "Max Gap Events",
+          "type": "integer"
+        }
+      },
+      "title": "Limits",
+      "type": "object"
+    },
+    "Logs": {
+      "description": "``/connect/v1/logs``: lines of one run from an offset, answering a ``log:<run id>`` topic.",
+      "properties": {
+        "schema": {
+          "default": "torca.cloud/1",
+          "title": "Schema",
+          "type": "string"
+        },
+        "message": {
+          "const": "logs",
+          "default": "logs",
+          "title": "Message",
+          "type": "string"
+        },
+        "epoch": {
+          "minLength": 1,
+          "title": "Epoch",
+          "type": "string"
+        },
+        "run_id": {
+          "minLength": 1,
+          "title": "Run Id",
+          "type": "string"
+        },
+        "offset": {
+          "description": "Index of the first line in this chunk.",
+          "minimum": 0,
+          "title": "Offset",
+          "type": "integer"
+        },
+        "lines": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Lines",
+          "type": "array"
+        },
+        "end": {
+          "default": false,
+          "description": "The run is finished and every line was sent.",
+          "title": "End",
+          "type": "boolean"
+        },
+        "tail": {
+          "default": false,
+          "description": "The last lines of a failed run, sent once.",
+          "title": "Tail",
+          "type": "boolean"
+        },
+        "clock": {
+          "format": "date-time",
+          "title": "Clock",
+          "type": "string"
+        }
+      },
+      "required": [
+        "epoch",
+        "run_id",
+        "offset",
+        "clock"
+      ],
+      "title": "Logs",
+      "type": "object"
+    },
+    "LogsAnswer": {
+      "description": "Answer to ``logs``: the next offset wanted, or ``stop``.",
+      "properties": {
+        "schema": {
+          "default": "torca.cloud/1",
+          "title": "Schema",
+          "type": "string"
+        },
+        "message": {
+          "const": "logs_answer",
+          "default": "logs_answer",
+          "title": "Message",
+          "type": "string"
+        },
+        "next_offset": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Next Offset"
+        },
+        "stop": {
+          "default": false,
+          "title": "Stop",
+          "type": "boolean"
+        }
+      },
+      "title": "LogsAnswer",
+      "type": "object"
+    },
+    "MergeCauseData": {
+      "description": "A cause. Key: the cause id as a decimal string.\n\n``state`` is ``open``, ``bisecting``, ``fixing``, ``reverting``, ``closed`` or ``needs_you``;\n``closed_as`` (``fixed``, ``reverted``, ``flaky``, ``passed_on_retest``, ``by_person``) is set\nonce it is closed, and a closed cause is sent for 7 days, then as removed. The base was green\nat ``green_sha`` and red at ``red_sha``. ``culprit_sha`` without ``culprit_entry_id`` is a\ncommit the merger did not merge. ``needs_you_reason`` only with ``tickets``;\n``signature`` (made from the test output) only with ``logs``.",
+      "properties": {
+        "id": {
+          "minimum": 1,
+          "title": "Id",
+          "type": "integer"
+        },
+        "project": {
+          "minLength": 1,
+          "title": "Project",
+          "type": "string"
+        },
+        "signature": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Signature"
+        },
+        "state": {
+          "minLength": 1,
+          "title": "State",
+          "type": "string"
+        },
+        "closed_as": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Closed As"
+        },
+        "first_run_id": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "First Run Id"
+        },
+        "red_sha": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Red Sha"
+        },
+        "green_sha": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Green Sha"
+        },
+        "culprit_entry_id": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Culprit Entry Id"
+        },
+        "culprit_sha": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Culprit Sha"
+        },
+        "fix_attempts": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Fix Attempts",
+          "type": "integer"
+        },
+        "fix_ticket_id": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Fix Ticket Id"
+        },
+        "opened_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Opened At"
+        },
+        "closed_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Closed At"
+        },
+        "needs_you_reason": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Needs You Reason"
+        },
+        "updated_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Updated At"
+        }
+      },
+      "required": [
+        "id",
+        "project",
+        "state"
+      ],
+      "title": "MergeCauseData",
+      "type": "object"
+    },
+    "MergeEntryData": {
+      "description": "A pull request. Key: ``<project>#<number>``.\n\n``kind`` is ``work``, ``fix``, ``revert`` or ``foreign`` (not opened by torca; then\n``ticket_id`` is ``null``). ``state`` is ``waiting``, ``ready``, ``merging``, ``merged``,\n``landed``, ``conflict``, ``culprit``, ``reverted``, ``closed`` or ``held``; ``landed``,\n``reverted`` and ``closed`` are final, and a final entry is sent for 7 days, then as removed.\n``pr_url``, ``title``, ``author``, ``head_branch``, ``base`` and ``reason`` only with\n``tickets``. ``held_by`` is ``cloud:<member>`` or ``cli``.",
+      "properties": {
+        "id": {
+          "minimum": 1,
+          "title": "Id",
+          "type": "integer"
+        },
+        "project": {
+          "minLength": 1,
+          "title": "Project",
+          "type": "string"
+        },
+        "pr_number": {
+          "minimum": 1,
+          "title": "Pr Number",
+          "type": "integer"
+        },
+        "pr_url": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Pr Url"
+        },
+        "title": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Title"
+        },
+        "author": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Author"
+        },
+        "ticket_id": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ticket Id"
+        },
+        "kind": {
+          "minLength": 1,
+          "title": "Kind",
+          "type": "string"
+        },
+        "head_branch": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Head Branch"
+        },
+        "head_sha": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Head Sha"
+        },
+        "base": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Base"
+        },
+        "state": {
+          "minLength": 1,
+          "title": "State",
+          "type": "string"
+        },
+        "reason": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reason"
+        },
+        "proof": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/MergeProof"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "first_seen_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "First Seen At"
+        },
+        "ready_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ready At"
+        },
+        "merged_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Merged At"
+        },
+        "merge_sha": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Merge Sha"
+        },
+        "landed_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Landed At"
+        },
+        "held_by": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Held By"
+        },
+        "held_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Held At"
+        },
+        "cause_id": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cause Id"
+        },
+        "updated_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Updated At"
+        }
+      },
+      "required": [
+        "id",
+        "project",
+        "pr_number",
+        "kind",
+        "state"
+      ],
+      "title": "MergeEntryData",
+      "type": "object"
+    },
+    "MergeLaneData": {
+      "description": "A project's lane. Key: the project name.\n\n``state`` is ``green``, ``untested``, ``testing``, ``red``, ``bisecting``, ``fixing`` or\n``needs_you``; ``paused`` is a flag beside it. ``paused_by`` is ``cloud:<member>``, or ``cli``\nfor a pause set at the Bridge (the local user and host name are never sent);\n``pause_reason`` only with ``tickets``. ``settings`` are the merger's settings in effect for\nthe project (names of branches and commands are not among them). ``entries`` counts the\nlane's pull requests by state; ``oldest_ready_at`` is when the oldest ``ready`` one became\nready. ``api_*`` come from the last GitHub answer.",
+      "properties": {
+        "project": {
+          "minLength": 1,
+          "title": "Project",
+          "type": "string"
+        },
+        "state": {
+          "minLength": 1,
+          "title": "State",
+          "type": "string"
+        },
+        "paused": {
+          "default": false,
+          "title": "Paused",
+          "type": "boolean"
+        },
+        "paused_by": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Paused By"
+        },
+        "paused_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Paused At"
+        },
+        "pause_reason": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Pause Reason"
+        },
+        "head_sha": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Head Sha"
+        },
+        "head_seen_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Head Seen At"
+        },
+        "green_sha": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Green Sha"
+        },
+        "green_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Green At"
+        },
+        "api_remaining": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Api Remaining"
+        },
+        "api_limit": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Api Limit"
+        },
+        "api_resets_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Api Resets At"
+        },
+        "last_round_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Last Round At"
+        },
+        "updated_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Updated At"
+        },
+        "settings": {
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "boolean"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "title": "Settings",
+          "type": "object"
+        },
+        "entries": {
+          "additionalProperties": {
+            "type": "integer"
+          },
+          "title": "Entries",
+          "type": "object"
+        },
+        "oldest_ready_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Oldest Ready At"
+        },
+        "numbers": {
+          "$ref": "#/$defs/MergeLaneNumbers"
+        }
+      },
+      "required": [
+        "project",
+        "state"
+      ],
+      "title": "MergeLaneData",
+      "type": "object"
+    },
+    "MergeLaneNumbers": {
+      "description": "What the merger did in the last ``period_s`` seconds, each number with its sample size.\n\n``wait_median_s``: the median time from ``ready`` to merged of the ``wait_n`` pull requests\nmerged in the period (``null`` when none). ``red_s``: seconds of the period during which a\ncause was open, over ``red_n`` causes. ``runs_n`` test runs finished, ``runs_failed`` of them\nfailed and ``runs_flaky`` were flaky. ``merged_with_proof`` of the ``merged_n`` pull requests\nmerged carried a test proof of their head commit.",
+      "properties": {
+        "period_s": {
+          "default": 86400,
+          "minimum": 1,
+          "title": "Period S",
+          "type": "integer"
+        },
+        "wait_median_s": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Wait Median S"
+        },
+        "wait_n": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Wait N",
+          "type": "integer"
+        },
+        "red_s": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Red S",
+          "type": "integer"
+        },
+        "red_n": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Red N",
+          "type": "integer"
+        },
+        "runs_n": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Runs N",
+          "type": "integer"
+        },
+        "runs_failed": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Runs Failed",
+          "type": "integer"
+        },
+        "runs_flaky": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Runs Flaky",
+          "type": "integer"
+        },
+        "merged_n": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Merged N",
+          "type": "integer"
+        },
+        "merged_with_proof": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Merged With Proof",
+          "type": "integer"
+        }
+      },
+      "title": "MergeLaneNumbers",
+      "type": "object"
+    },
+    "MergeProof": {
+      "description": "The test proof of the pull request's head commit: the run (``job_key``), the commit it\ntested, a digest of the test commands, how many passed, and when. The host is not sent.",
+      "properties": {
+        "job_key": {
+          "title": "Job Key",
+          "type": "string"
+        },
+        "commit": {
+          "title": "Commit",
+          "type": "string"
+        },
+        "commands_digest": {
+          "title": "Commands Digest",
+          "type": "string"
+        },
+        "passed": {
+          "minimum": 0,
+          "title": "Passed",
+          "type": "integer"
+        },
+        "at": {
+          "format": "date-time",
+          "title": "At",
+          "type": "string"
+        }
+      },
+      "required": [
+        "job_key",
+        "commit",
+        "commands_digest",
+        "passed",
+        "at"
+      ],
+      "title": "MergeProof",
+      "type": "object"
+    },
+    "MergeRunData": {
+      "description": "A test run of one commit of a lane. Key: the run id as a decimal string.\n\n``kind`` is ``head``, ``retest``, ``bisect``, ``confirm``, ``candidate`` or ``proof``;\n``state`` is ``queued``, ``running``, ``passed``, ``failed``, ``flaky``, ``lost`` or\n``cancelled``. The run tests ``green_sha..sha``, which holds ``covers`` merged pull requests.\n``signature`` (the failure's, made from the output), ``failing`` (up to 50 test names) and\n``output_tail`` (redacted, at most 8 kB) only with ``logs``. A finished run is sent for 7\ndays, then as removed.",
+      "properties": {
+        "id": {
+          "minimum": 1,
+          "title": "Id",
+          "type": "integer"
+        },
+        "project": {
+          "minLength": 1,
+          "title": "Project",
+          "type": "string"
+        },
+        "kind": {
+          "minLength": 1,
+          "title": "Kind",
+          "type": "string"
+        },
+        "sha": {
+          "minLength": 1,
+          "title": "Sha",
+          "type": "string"
+        },
+        "green_sha": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Green Sha"
+        },
+        "covers": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Covers",
+          "type": "integer"
+        },
+        "state": {
+          "minLength": 1,
+          "title": "State",
+          "type": "string"
+        },
+        "job_key": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Job Key"
+        },
+        "host": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Host"
+        },
+        "tries": {
+          "default": 1,
+          "minimum": 1,
+          "title": "Tries",
+          "type": "integer"
+        },
+        "signature": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Signature"
+        },
+        "failing": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Failing"
+        },
+        "output_tail": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Output Tail"
+        },
+        "cause_id": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cause Id"
+        },
+        "queued_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Queued At"
+        },
+        "started_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Started At"
+        },
+        "finished_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Finished At"
+        },
+        "updated_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Updated At"
+        }
+      },
+      "required": [
+        "id",
+        "project",
+        "kind",
+        "sha",
+        "state"
+      ],
+      "title": "MergeRunData",
+      "type": "object"
+    },
+    "MoveTicketArgs": {
+      "additionalProperties": false,
+      "description": "``ticket.move``: the same as ``torca ticket move --top | --bottom | --before``.\n\nExactly one of ``to`` and ``before``.",
+      "properties": {
+        "ticket_id": {
+          "description": "A ticket id.",
+          "exclusiveMaximum": 9223372036854775808,
+          "minimum": 1,
+          "title": "Ticket Id",
+          "type": "integer"
+        },
+        "to": {
+          "anyOf": [
+            {
+              "enum": [
+                "top",
+                "bottom"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "To"
+        },
+        "before": {
+          "anyOf": [
+            {
+              "description": "A ticket id.",
+              "exclusiveMaximum": 9223372036854775808,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Before"
+        }
+      },
+      "required": [
+        "ticket_id"
+      ],
+      "title": "MoveTicketArgs",
+      "type": "object"
+    },
+    "NoticeData": {
+      "description": "A sent notice. Key: the notice id. The text itself is not sent.",
+      "properties": {
+        "id": {
+          "minLength": 1,
+          "title": "Id",
+          "type": "string"
+        },
+        "notifier": {
+          "minLength": 1,
+          "title": "Notifier",
+          "type": "string"
+        },
+        "topic": {
+          "description": "What it was about, e.g. `job.failed`.",
+          "minLength": 1,
+          "title": "Topic",
+          "type": "string"
+        },
+        "ticket_id": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ticket Id"
+        },
+        "job_key": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Job Key"
+        },
+        "sent_at": {
+          "format": "date-time",
+          "title": "Sent At",
+          "type": "string"
+        },
+        "delivered": {
+          "default": true,
+          "title": "Delivered",
+          "type": "boolean"
+        },
+        "count": {
+          "default": 1,
+          "minimum": 1,
+          "title": "Count",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "id",
+        "notifier",
+        "topic",
+        "sent_at"
+      ],
+      "title": "NoticeData",
+      "type": "object"
+    },
+    "PauseData": {
+      "description": "A pause, as ``control/pauses.py`` shows it. Key: the scope, e.g. ``runner:claude``.",
+      "properties": {
+        "scope": {
+          "minLength": 1,
+          "title": "Scope",
+          "type": "string"
+        },
+        "reason": {
+          "default": "",
+          "title": "Reason",
+          "type": "string"
+        },
+        "since": {
+          "format": "date-time",
+          "title": "Since",
+          "type": "string"
+        },
+        "until": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Until"
+        },
+        "set_by": {
+          "default": "",
+          "title": "Set By",
+          "type": "string"
+        },
+        "auto_resume": {
+          "default": false,
+          "title": "Auto Resume",
+          "type": "boolean"
+        },
+        "note": {
+          "default": "",
+          "title": "Note",
+          "type": "string"
+        },
+        "active": {
+          "default": true,
+          "title": "Active",
+          "type": "boolean"
+        },
+        "changed_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Changed At"
+        }
+      },
+      "required": [
+        "scope",
+        "since"
+      ],
+      "title": "PauseData",
+      "type": "object"
+    },
+    "PauseHostArgs": {
+      "additionalProperties": false,
+      "description": "``pause_host``: no new work starts on ``host``; running jobs continue.",
+      "properties": {
+        "host": {
+          "description": "The worker's host name.",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,62}$",
+          "title": "Host",
+          "type": "string"
+        }
+      },
+      "required": [
+        "host"
+      ],
+      "title": "PauseHostArgs",
+      "type": "object"
+    },
+    "PauseQueueArgs": {
+      "additionalProperties": false,
+      "description": "``queue.pause``: the same as ``torca pause queue:<q>``, but a queue that is paused already\nkeeps its pause. ``until`` null pauses until someone resumes it.",
+      "properties": {
+        "queue": {
+          "description": "A queue id (record `tqueue`).",
+          "pattern": "^q_[a-z0-9]{1,32}$",
+          "title": "Queue",
+          "type": "string"
+        },
+        "until": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Until"
+        }
+      },
+      "required": [
+        "queue"
+      ],
+      "title": "PauseQueueArgs",
+      "type": "object"
+    },
+    "PlanData": {
+      "description": "The forecast of the intake pass whose picture last changed. Key: ``current``.\n\nIt is sent again only when a position, reason, host or the minute of an expected start\nchanged (or the forecast became old), so ``at`` is the pass of that change.",
+      "properties": {
+        "at": {
+          "format": "date-time",
+          "title": "At",
+          "type": "string"
+        },
+        "horizon_s": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Horizon S",
+          "type": "number"
+        },
+        "lookahead": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Lookahead",
+          "type": "integer"
+        },
+        "placed": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Placed",
+          "type": "integer"
+        },
+        "cut": {
+          "default": false,
+          "description": "The line stopped at its most tickets.",
+          "title": "Cut",
+          "type": "boolean"
+        },
+        "old": {
+          "default": false,
+          "description": "A later pass could not work out a forecast.",
+          "title": "Old",
+          "type": "boolean"
+        },
+        "tickets": {
+          "items": {
+            "$ref": "#/$defs/PlanTicket"
+          },
+          "title": "Tickets",
+          "type": "array"
+        }
+      },
+      "required": [
+        "at"
+      ],
+      "title": "PlanData",
+      "type": "object"
+    },
+    "PlanTicket": {
+      "description": "A ready ticket: its place in the forecast when it has one, and why it waits now.",
+      "properties": {
+        "ticket_id": {
+          "minimum": 1,
+          "title": "Ticket Id",
+          "type": "integer"
+        },
+        "project": {
+          "default": "",
+          "title": "Project",
+          "type": "string"
+        },
+        "position": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "1 starts first; none: not in line.",
+          "title": "Position"
+        },
+        "likely_host": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "A guess: workers pull their runs.",
+          "title": "Likely Host"
+        },
+        "wave": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Wave"
+        },
+        "eta_s": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Seconds from `at` to the expected start, to the minute.",
+          "title": "Eta S"
+        },
+        "starts_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The expected start, to the minute.",
+          "title": "Starts At"
+        },
+        "code": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The code of the wait reason.",
+          "title": "Code"
+        },
+        "reason": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The text of the wait reason.",
+          "title": "Reason"
+        }
+      },
+      "required": [
+        "ticket_id"
+      ],
+      "title": "PlanTicket",
+      "type": "object"
+    },
+    "Policy": {
+      "description": "What the Bridge's own ``[cloud]`` table allows (SPEC-R3-UI §4.2, §4.3).",
+      "properties": {
+        "accept": {
+          "description": "Scopes the Bridge accepts.",
+          "items": {
+            "type": "string"
+          },
+          "title": "Accept",
+          "type": "array"
+        },
+        "share": {
+          "description": "Sections shared besides `state`.",
+          "items": {
+            "type": "string"
+          },
+          "title": "Share",
+          "type": "array"
+        },
+        "host_actions": {
+          "default": false,
+          "description": "The Bridge runs `pause_host` and `resume_host` requests.",
+          "title": "Host Actions",
+          "type": "boolean"
+        },
+        "ticket_actions": {
+          "default": false,
+          "description": "The Bridge runs `ticket.approve`, `ticket.hold`, `ticket.set_priority` and `ticket.move` requests.",
+          "title": "Ticket Actions",
+          "type": "boolean"
+        },
+        "queue_actions": {
+          "default": false,
+          "description": "The Bridge runs the `queue.*` requests (`queue.add`, `queue.set`, `queue.rename`, `queue.delete`, `queue.restore`, `queue.assign`, `queue.pause`, `queue.resume`), `project.set` and `host.labels`. Only administrators may change queues, projects and labels: the service checks the member's role before it signs.",
+          "title": "Queue Actions",
+          "type": "boolean"
+        },
+        "requests": {
+          "description": "Sorted names of the requests the Bridge runs now. The service must not send a request that is not listed (a Bridge of 1.5 and older does not send it: there, `host_actions` true means `pause_host` and `resume_host`).",
+          "items": {
+            "type": "string"
+          },
+          "title": "Requests",
+          "type": "array"
+        }
+      },
+      "title": "Policy",
+      "type": "object"
+    },
+    "ProjectData": {
+      "description": "A project. Key: the project name.\n\nWithout the shared section ``config`` the repo, publisher and branch are ``null``; without\n``state`` the queue and the counts are. Sent beside ``repo`` for this release. The share and\nlimit moved to the queue (``tqueue``): ``weight``, ``max_running``, ``set_by``, ``set_at`` and\n``digest`` are always ``null`` (\"not set\"); a record of an older Bridge may still carry them.",
+      "properties": {
+        "name": {
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "repo": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Repo"
+        },
+        "publisher": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Publisher"
+        },
+        "base_branch": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Base Branch"
+        },
+        "weight": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The share in effect: from `project.set`, else the file.",
+          "title": "Weight"
+        },
+        "max_running": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The limit in effect; `null`: no limit (or the section `state` is not shared).",
+          "title": "Max Running"
+        },
+        "limits": {
+          "anyOf": [
+            {
+              "additionalProperties": {
+                "type": "integer"
+              },
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Limits"
+        },
+        "queue": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The id of the queue (`tqueue`) of the project's tickets.",
+          "title": "Queue"
+        },
+        "running": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Tickets claimed or running.",
+          "title": "Running"
+        },
+        "ready": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ready"
+        },
+        "held": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Held"
+        },
+        "set_by": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Who set the stored value set last: `cloud:<member>`, or `cli` for someone at the Bridge; `null`: only the file's.",
+          "title": "Set By"
+        },
+        "set_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Set At"
+        },
+        "digest": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Of the share and limit in effect, the stored values and the stored queue. A `project.set` names it in `expect.digest`.",
+          "title": "Digest"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "title": "ProjectData",
+      "type": "object"
+    },
+    "QueueData": {
+      "description": "A route (work queue). Key: the route name.\n\n``no_host`` marks a route that no accepting host can serve, so its work waits for ever.",
+      "properties": {
+        "route": {
+          "minLength": 1,
+          "title": "Route",
+          "type": "string"
+        },
+        "unstarted": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Unstarted",
+          "type": "integer"
+        },
+        "running": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Running",
+          "type": "integer"
+        },
+        "hosts": {
+          "description": "Hosts that can serve the route.",
+          "items": {
+            "type": "string"
+          },
+          "title": "Hosts",
+          "type": "array"
+        },
+        "no_host": {
+          "default": false,
+          "title": "No Host",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "route"
+      ],
+      "title": "QueueData",
+      "type": "object"
+    },
+    "QuotaData": {
+      "description": "A quota window. Key: ``<runner>/<window>``, e.g. ``claude/five_hour``.",
+      "properties": {
+        "runner": {
+          "minLength": 1,
+          "title": "Runner",
+          "type": "string"
+        },
+        "window": {
+          "minLength": 1,
+          "title": "Window",
+          "type": "string"
+        },
+        "used_pct": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Used Pct"
+        },
+        "status": {
+          "default": "ok",
+          "description": "`ok`, `near`, `exhausted` …",
+          "title": "Status",
+          "type": "string"
+        },
+        "resets_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Resets At"
+        },
+        "observed_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Observed At"
+        }
+      },
+      "required": [
+        "runner",
+        "window"
+      ],
+      "title": "QuotaData",
+      "type": "object"
+    },
+    "Record": {
+      "description": "The current state of one thing: ``{kind, key, rev, as_of, data}`` (SPEC-R3-UI §3.4).\n\n``data`` stays a plain object here, so a record of an unknown kind parses; it is typed by the\nreceiver through the kind registry (:func:`torca.contracts.cloud.kinds.parse_record`).\n``rev`` is opaque to the receiver: the connector sends a record only when its ``rev`` changed.",
+      "properties": {
+        "kind": {
+          "minLength": 1,
+          "title": "Kind",
+          "type": "string"
+        },
+        "key": {
+          "minLength": 1,
+          "title": "Key",
+          "type": "string"
+        },
+        "rev": {
+          "minLength": 1,
+          "title": "Rev",
+          "type": "string"
+        },
+        "as_of": {
+          "format": "date-time",
+          "title": "As Of",
+          "type": "string"
+        },
+        "data": {
+          "additionalProperties": true,
+          "title": "Data",
+          "type": "object"
+        }
+      },
+      "required": [
+        "kind",
+        "key",
+        "rev",
+        "as_of"
+      ],
+      "title": "Record",
+      "type": "object"
+    },
+    "Refusal": {
+      "description": "Why something was not done: a machine-readable code and a sentence for people.",
+      "properties": {
+        "code": {
+          "description": "A `RefusalCode`; unknown codes are kept.",
+          "minLength": 1,
+          "title": "Code",
+          "type": "string"
+        },
+        "reason": {
+          "default": "",
+          "title": "Reason",
+          "type": "string"
+        },
+        "retry_after_s": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Retry After S"
+        },
+        "protocols": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "For `upgrade_required`: the versions the other side speaks.",
+          "title": "Protocols"
+        }
+      },
+      "required": [
+        "code"
+      ],
+      "title": "Refusal",
+      "type": "object"
+    },
+    "RefusalAnswer": {
+      "description": "The answer to any call that the service does not carry out. Sent with an HTTP error.",
+      "properties": {
+        "schema": {
+          "default": "torca.cloud/1",
+          "title": "Schema",
+          "type": "string"
+        },
+        "message": {
+          "const": "refusal",
+          "default": "refusal",
+          "title": "Message",
+          "type": "string"
+        },
+        "refusal": {
+          "$ref": "#/$defs/Refusal"
+        }
+      },
+      "required": [
+        "refusal"
+      ],
+      "title": "RefusalAnswer",
+      "type": "object"
+    },
+    "RemovedRecord": {
+      "description": "A thing that no longer exists on the Bridge (a host that left, a pause that ended).",
+      "properties": {
+        "kind": {
+          "minLength": 1,
+          "title": "Kind",
+          "type": "string"
+        },
+        "key": {
+          "minLength": 1,
+          "title": "Key",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "key"
+      ],
+      "title": "RemovedRecord",
+      "type": "object"
+    },
+    "RenameQueueArgs": {
+      "additionalProperties": false,
+      "description": "``queue.rename``: the same as ``torca queue rename``.",
+      "properties": {
+        "queue": {
+          "description": "A queue id (record `tqueue`).",
+          "pattern": "^q_[a-z0-9]{1,32}$",
+          "title": "Queue",
+          "type": "string"
+        },
+        "name": {
+          "description": "A new queue name; the Bridge checks it as `torca queue` does.",
+          "maxLength": 64,
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        }
+      },
+      "required": [
+        "queue",
+        "name"
+      ],
+      "title": "RenameQueueArgs",
+      "type": "object"
+    },
+    "RepoData": {
+      "description": "A repository, as ``torca repo list`` shows it. Key: the profile's name (the same as the\nkey of the ``project`` record, which is sent beside it for this release).\n\nWithout the shared section ``config`` the address, route, base branch and publisher are\n``null``; without ``state`` the counts are. ``address`` never holds a user name or token.\nThe share and limit of the old ``project`` record are not here: they are settings of a queue.",
+      "properties": {
+        "name": {
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "address": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The repository address, without credentials; `null` for a local path.",
+          "title": "Address"
+        },
+        "route": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The route of the profile, if it has one.",
+          "title": "Route"
+        },
+        "base_branch": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The base branch of tickets that name none and whose queue names none.",
+          "title": "Base Branch"
+        },
+        "publisher": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The name of the publisher.",
+          "title": "Publisher"
+        },
+        "publisher_type": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Its type, such as `github`, `gitea` or `gitlab`.",
+          "title": "Publisher Type"
+        },
+        "running": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Tickets claimed or running.",
+          "title": "Running"
+        },
+        "ready": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ready"
+        },
+        "held": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Held"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "title": "RepoData",
+      "type": "object"
+    },
+    "Request": {
+      "description": "A signed request from the service to one Bridge (SPEC-R3-UI §7.2).\n\nThe signature covers ``signed_bytes(<the request object as received>, \"request\")``; verify\nagainst the raw JSON object, never against this model (it drops unknown fields).",
+      "properties": {
+        "id": {
+          "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "name": {
+          "description": "Request name, e.g. `ticket.cancel`.",
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "scope": {
+          "minLength": 1,
+          "title": "Scope",
+          "type": "string"
+        },
+        "bridge_id": {
+          "minLength": 1,
+          "title": "Bridge Id",
+          "type": "string"
+        },
+        "epoch": {
+          "minLength": 1,
+          "title": "Epoch",
+          "type": "string"
+        },
+        "args": {
+          "additionalProperties": true,
+          "title": "Args",
+          "type": "object"
+        },
+        "expect": {
+          "$ref": "#/$defs/Expect"
+        },
+        "created_by": {
+          "description": "Who asked, e.g. `cloud:<member id>`.",
+          "minLength": 1,
+          "title": "Created By",
+          "type": "string"
+        },
+        "created_at": {
+          "format": "date-time",
+          "title": "Created At",
+          "type": "string"
+        },
+        "not_before": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Not Before"
+        },
+        "expires_at": {
+          "format": "date-time",
+          "title": "Expires At",
+          "type": "string"
+        },
+        "key_id": {
+          "minLength": 1,
+          "title": "Key Id",
+          "type": "string"
+        },
+        "signature": {
+          "description": "Ed25519, base64url, no padding.",
+          "minLength": 1,
+          "title": "Signature",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "scope",
+        "bridge_id",
+        "epoch",
+        "created_by",
+        "created_at",
+        "expires_at",
+        "key_id",
+        "signature"
+      ],
+      "title": "Request",
+      "type": "object"
+    },
+    "RequestResult": {
+      "description": "What the Bridge did with one request, sent in the next ``sync``.\n\n``state``: ``done``, ``refused`` (a check failed, nothing ran), ``failed`` (the handler ran and\ngave an error) or ``unknown`` (started before a crash, not run again).",
+      "properties": {
+        "id": {
+          "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "state": {
+          "minLength": 1,
+          "title": "State",
+          "type": "string"
+        },
+        "refusal": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Refusal"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "result": {
+          "additionalProperties": true,
+          "title": "Result",
+          "type": "object"
+        },
+        "finished_at": {
+          "format": "date-time",
+          "title": "Finished At",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "state",
+        "finished_at"
+      ],
+      "title": "RequestResult",
+      "type": "object"
+    },
+    "RestoreQueueArgs": {
+      "additionalProperties": false,
+      "description": "``queue.restore``: the same as ``torca queue restore``.",
+      "properties": {
+        "queue": {
+          "description": "A queue id (record `tqueue`).",
+          "pattern": "^q_[a-z0-9]{1,32}$",
+          "title": "Queue",
+          "type": "string"
+        }
+      },
+      "required": [
+        "queue"
+      ],
+      "title": "RestoreQueueArgs",
+      "type": "object"
+    },
+    "ResultData": {
+      "description": "Branch, pull request and gate state of a ticket. Key: the ticket id as a decimal string.\n\nBranch names, PR links and changed file names are in the shared section ``tickets``.",
+      "properties": {
+        "ticket_id": {
+          "minimum": 1,
+          "title": "Ticket Id",
+          "type": "integer"
+        },
+        "branch": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Branch"
+        },
+        "pr_url": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Pr Url"
+        },
+        "pr_state": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "`open`, `merged`, `closed` …",
+          "title": "Pr State"
+        },
+        "checks": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "`passing`, `failing`, `pending` …",
+          "title": "Checks"
+        },
+        "conflict_paths": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Conflict Paths",
+          "type": "array"
+        },
+        "gate_state": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Gate State"
+        },
+        "updated_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Updated At"
+        }
+      },
+      "required": [
+        "ticket_id"
+      ],
+      "title": "ResultData",
+      "type": "object"
+    },
+    "ResumeHostArgs": {
+      "additionalProperties": false,
+      "description": "``resume_host``: lift the pause of scope ``host:<host>``, and no other pause.",
+      "properties": {
+        "host": {
+          "description": "The worker's host name.",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,62}$",
+          "title": "Host",
+          "type": "string"
+        }
+      },
+      "required": [
+        "host"
+      ],
+      "title": "ResumeHostArgs",
+      "type": "object"
+    },
+    "ResumeQueueArgs": {
+      "additionalProperties": false,
+      "description": "``queue.resume``: the same as ``torca resume queue:<q>``; a queue that is not paused is\nno error.",
+      "properties": {
+        "queue": {
+          "description": "A queue id (record `tqueue`).",
+          "pattern": "^q_[a-z0-9]{1,32}$",
+          "title": "Queue",
+          "type": "string"
+        }
+      },
+      "required": [
+        "queue"
+      ],
+      "title": "ResumeQueueArgs",
+      "type": "object"
+    },
+    "Rotate": {
+      "description": "``/connect/v1/rotate``: a new token made by the connector, sent once (SPEC-R3-UI §4.5).\n\n``new_token`` is a secret: it is never logged and is redacted like every ``torca_c_`` token.",
+      "properties": {
+        "schema": {
+          "default": "torca.cloud/1",
+          "title": "Schema",
+          "type": "string"
+        },
+        "message": {
+          "const": "rotate",
+          "default": "rotate",
+          "title": "Message",
+          "type": "string"
+        },
+        "new_token": {
+          "minLength": 1,
+          "title": "New Token",
+          "type": "string"
+        },
+        "clock": {
+          "format": "date-time",
+          "title": "Clock",
+          "type": "string"
+        }
+      },
+      "required": [
+        "new_token",
+        "clock"
+      ],
+      "title": "Rotate",
+      "type": "object"
+    },
+    "RotateAnswer": {
+      "description": "Answer to ``rotate``: when the old token stops at the latest.",
+      "properties": {
+        "schema": {
+          "default": "torca.cloud/1",
+          "title": "Schema",
+          "type": "string"
+        },
+        "message": {
+          "const": "rotate_answer",
+          "default": "rotate_answer",
+          "title": "Message",
+          "type": "string"
+        },
+        "old_token_expires_at": {
+          "format": "date-time",
+          "title": "Old Token Expires At",
+          "type": "string"
+        }
+      },
+      "required": [
+        "old_token_expires_at"
+      ],
+      "title": "RotateAnswer",
+      "type": "object"
+    },
+    "RunData": {
+      "description": "A job run. Key: the job key.\n\n``phase`` is a ``JobPhase`` value while the run is unfinished; ``outcome`` is set once it\nended. ``cost_estimated`` says whether ``cost_usd`` is an estimate.",
+      "properties": {
+        "job_key": {
+          "minLength": 1,
+          "title": "Job Key",
+          "type": "string"
+        },
+        "run_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Run Id"
+        },
+        "ticket_id": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ticket Id"
+        },
+        "repo": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The repository profile of the run's ticket.",
+          "title": "Repo"
+        },
+        "run_number": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Run Number"
+        },
+        "state": {
+          "minLength": 1,
+          "title": "State",
+          "type": "string"
+        },
+        "phase": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Phase"
+        },
+        "host": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Host"
+        },
+        "runner": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Runner"
+        },
+        "model": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Model"
+        },
+        "route": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Route"
+        },
+        "started_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Started At"
+        },
+        "ended_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ended At"
+        },
+        "outcome": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Outcome"
+        },
+        "cost_usd": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cost Usd"
+        },
+        "cost_estimated": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cost Estimated"
+        },
+        "verify": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "`passed`, `failed` or `skipped`.",
+          "title": "Verify"
+        }
+      },
+      "required": [
+        "job_key",
+        "state"
+      ],
+      "title": "RunData",
+      "type": "object"
+    },
+    "SampleData": {
+      "description": "A sample. Key: its time in RFC 3339 UTC, e.g. ``2026-12-16T10:05:00Z``.",
+      "properties": {
+        "time": {
+          "format": "date-time",
+          "title": "Time",
+          "type": "string"
+        },
+        "slots_used": {
+          "minimum": 0,
+          "title": "Slots Used",
+          "type": "integer"
+        },
+        "slots_total": {
+          "minimum": 0,
+          "title": "Slots Total",
+          "type": "integer"
+        },
+        "waiting": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Waiting",
+          "type": "integer"
+        },
+        "running": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Running",
+          "type": "integer"
+        },
+        "finished": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Finished",
+          "type": "integer"
+        },
+        "cost_usd": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Cost Usd",
+          "type": "number"
+        }
+      },
+      "required": [
+        "time",
+        "slots_used",
+        "slots_total"
+      ],
+      "title": "SampleData",
+      "type": "object"
+    },
+    "SetHostLabelsArgs": {
+      "additionalProperties": false,
+      "description": "``host.labels``: set every label of ``host`` (the same as ``torca hosts label add|rm``).\nThe host need not be online. Runs with ``[cloud] queue_actions``; administrators only.",
+      "properties": {
+        "host": {
+          "description": "The worker's host name.",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,62}$",
+          "title": "Host",
+          "type": "string"
+        },
+        "labels": {
+          "description": "Every label the host has after the change.",
+          "items": {
+            "maxLength": 32,
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "type": "string"
+          },
+          "maxItems": 50,
+          "title": "Labels",
+          "type": "array"
+        }
+      },
+      "required": [
+        "host",
+        "labels"
+      ],
+      "title": "SetHostLabelsArgs",
+      "type": "object"
+    },
+    "SetPriorityArgs": {
+      "additionalProperties": false,
+      "description": "``ticket.set_priority``: the same as ``torca ticket set --priority``, or with\n``follow_tracker`` the same as ``torca ticket set --follow-tracker``.\n\nA word, or a whole number from 0 to 100 (an undo sets the number the ticket had). ``urgent``\nis refused when the Bridge has no ``[intake] urgent_priority``. Exactly one of ``priority``\nand ``follow_tracker``; an undo of a change whose result has ``old_follows_tracker`` asks to\nfollow again, and sends no ``ticket.move`` after it (a move ends following).",
+      "properties": {
+        "ticket_id": {
+          "description": "A ticket id.",
+          "exclusiveMaximum": 9223372036854775808,
+          "minimum": 1,
+          "title": "Ticket Id",
+          "type": "integer"
+        },
+        "priority": {
+          "anyOf": [
+            {
+              "enum": [
+                "urgent",
+                "high",
+                "normal",
+                "low"
+              ],
+              "type": "string"
+            },
+            {
+              "maximum": 100,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Priority"
+        },
+        "follow_tracker": {
+          "default": false,
+          "title": "Follow Tracker",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "ticket_id"
+      ],
+      "title": "SetPriorityArgs",
+      "type": "object"
+    },
+    "SetProjectArgs": {
+      "additionalProperties": false,
+      "description": "``project.set``: the same as ``torca project set``. One or more of ``queue``, ``weight``,\n``max_running`` and ``reset``. Left out keeps a value; ``max_running`` null stores \"no limit\"\n(it wins over a limit in ``torca.toml``); ``reset`` takes stored values away so that the file\n(for ``queue``, the route) decides again. ``queue`` is ``queue.assign`` of this project.",
+      "properties": {
+        "project": {
+          "description": "A project name.",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$",
+          "title": "Project",
+          "type": "string"
+        },
+        "queue": {
+          "anyOf": [
+            {
+              "description": "A queue id (record `tqueue`).",
+              "pattern": "^q_[a-z0-9]{1,32}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Queue"
+        },
+        "weight": {
+          "anyOf": [
+            {
+              "exclusiveMaximum": 2147483648,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "A whole number of 1 or more.",
+          "title": "Weight"
+        },
+        "max_running": {
+          "anyOf": [
+            {
+              "exclusiveMaximum": 2147483648,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "A whole number of 1 or more; `null`: no limit.",
+          "title": "Max Running"
+        },
+        "reset": {
+          "items": {
+            "enum": [
+              "weight",
+              "max_running",
+              "queue"
+            ],
+            "type": "string"
+          },
+          "maxItems": 3,
+          "title": "Reset",
+          "type": "array"
+        }
+      },
+      "required": [
+        "project"
+      ],
+      "title": "SetProjectArgs",
+      "type": "object"
+    },
+    "SetQueueArgs": {
+      "additionalProperties": false,
+      "description": "``queue.set``: the same as ``torca queue set``. One or more of ``priority``, ``weight``,\n``max_running``, ``default``, ``machines``, ``base`` (a branch, or ``none``) and the budget\nwindows ``budget_day_usd``, ``budget_day_jobs``, ``budget_month_usd`` and ``budget_month_jobs``\n(null: no cap). Left out keeps a setting; ``max_running`` null is no limit; ``default`` may only\nbe ``true`` (another queue\nis made the default to undo it); ``machines`` is ``any`` or a list of selectors.",
+      "properties": {
+        "queue": {
+          "description": "A queue id (record `tqueue`).",
+          "pattern": "^q_[a-z0-9]{1,32}$",
+          "title": "Queue",
+          "type": "string"
+        },
+        "priority": {
+          "anyOf": [
+            {
+              "enum": [
+                "high",
+                "normal",
+                "low"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Priority"
+        },
+        "weight": {
+          "anyOf": [
+            {
+              "exclusiveMaximum": 2147483648,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Weight"
+        },
+        "max_running": {
+          "anyOf": [
+            {
+              "exclusiveMaximum": 2147483648,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Max Running"
+        },
+        "default": {
+          "anyOf": [
+            {
+              "const": true,
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Default"
+        },
+        "machines": {
+          "anyOf": [
+            {
+              "anyOf": [
+                {
+                  "const": "any",
+                  "type": "string"
+                },
+                {
+                  "items": {
+                    "description": "`host:<name>` or `label:<label>`.",
+                    "maxLength": 68,
+                    "pattern": "^(host:[A-Za-z0-9][A-Za-z0-9._-]{0,62}|label:[a-z0-9]+(-[a-z0-9]+)*)$",
+                    "type": "string"
+                  },
+                  "maxItems": 50,
+                  "minItems": 1,
+                  "type": "array"
+                }
+              ],
+              "description": "The machines the queue may use: `any`, or hosts and labels (a host matches when its name or one of its labels is listed)."
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Machines"
+        },
+        "base": {
+          "anyOf": [
+            {
+              "description": "A branch name, no spaces, not starting with `-`; `none` clears it.",
+              "maxLength": 255,
+              "pattern": "^[^\\s-][^\\s]*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Base"
+        },
+        "budget_day_usd": {
+          "anyOf": [
+            {
+              "exclusiveMaximum": 1000000000000.0,
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Budget Day Usd"
+        },
+        "budget_day_jobs": {
+          "anyOf": [
+            {
+              "exclusiveMaximum": 2147483648,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Budget Day Jobs"
+        },
+        "budget_month_usd": {
+          "anyOf": [
+            {
+              "exclusiveMaximum": 1000000000000.0,
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Budget Month Usd"
+        },
+        "budget_month_jobs": {
+          "anyOf": [
+            {
+              "exclusiveMaximum": 2147483648,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Budget Month Jobs"
+        }
+      },
+      "required": [
+        "queue"
+      ],
+      "title": "SetQueueArgs",
+      "type": "object"
+    },
+    "SigningKey": {
+      "description": "A service signing key (SPEC-R3-UI §7.2).\n\n``hello_answer`` lists the current key and, when one is planned, the next. The next key carries\n``signed_by`` (the current key id) and ``signature``: the current key's signature over\n``signed_bytes(<this object>, \"key\")`` (see :mod:`.signing`). A key that does not chain to a\npinned one needs ``torca cloud connect`` again.",
+      "properties": {
+        "key_id": {
+          "minLength": 1,
+          "title": "Key Id",
+          "type": "string"
+        },
+        "alg": {
+          "default": "ed25519",
+          "description": "Only `ed25519` in major 1.",
+          "title": "Alg",
+          "type": "string"
+        },
+        "public_key": {
+          "description": "Raw 32-byte key, base64url, no padding.",
+          "minLength": 1,
+          "title": "Public Key",
+          "type": "string"
+        },
+        "not_after": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Not After"
+        },
+        "signed_by": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Signed By"
+        },
+        "signature": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Signature"
+        }
+      },
+      "required": [
+        "key_id",
+        "public_key"
+      ],
+      "title": "SigningKey",
+      "type": "object"
+    },
+    "Sync": {
+      "description": "``/connect/v1/sync``: what changed since the last stored sync.",
+      "properties": {
+        "schema": {
+          "default": "torca.cloud/1",
+          "title": "Schema",
+          "type": "string"
+        },
+        "message": {
+          "const": "sync",
+          "default": "sync",
+          "title": "Message",
+          "type": "string"
+        },
+        "epoch": {
+          "minLength": 1,
+          "title": "Epoch",
+          "type": "string"
+        },
+        "instance_id": {
+          "minLength": 1,
+          "title": "Instance Id",
+          "type": "string"
+        },
+        "clock": {
+          "format": "date-time",
+          "title": "Clock",
+          "type": "string"
+        },
+        "full": {
+          "default": false,
+          "description": "First sync of a rebuild: all current records.",
+          "title": "Full",
+          "type": "boolean"
+        },
+        "prefect": {
+          "default": "ok",
+          "description": "`ok` or `unreachable`.",
+          "title": "Prefect",
+          "type": "string"
+        },
+        "records": {
+          "items": {
+            "$ref": "#/$defs/Record"
+          },
+          "title": "Records",
+          "type": "array"
+        },
+        "removed": {
+          "items": {
+            "$ref": "#/$defs/RemovedRecord"
+          },
+          "title": "Removed",
+          "type": "array"
+        },
+        "events": {
+          "items": {
+            "$ref": "#/$defs/EventRow"
+          },
+          "title": "Events",
+          "type": "array"
+        },
+        "events_left": {
+          "default": 0,
+          "description": "Events still waiting after these.",
+          "minimum": 0,
+          "title": "Events Left",
+          "type": "integer"
+        },
+        "results": {
+          "items": {
+            "$ref": "#/$defs/RequestResult"
+          },
+          "title": "Results",
+          "type": "array"
+        }
+      },
+      "required": [
+        "epoch",
+        "instance_id",
+        "clock"
+      ],
+      "title": "Sync",
+      "type": "object"
+    },
+    "SyncAnswer": {
+      "description": "Answer to ``sync``.",
+      "properties": {
+        "schema": {
+          "default": "torca.cloud/1",
+          "title": "Schema",
+          "type": "string"
+        },
+        "message": {
+          "const": "sync_answer",
+          "default": "sync_answer",
+          "title": "Message",
+          "type": "string"
+        },
+        "position": {
+          "$ref": "#/$defs/EventPosition"
+        },
+        "requests": {
+          "items": {
+            "$ref": "#/$defs/Request"
+          },
+          "title": "Requests",
+          "type": "array"
+        },
+        "topics": {
+          "items": {
+            "$ref": "#/$defs/Topic"
+          },
+          "title": "Topics",
+          "type": "array"
+        },
+        "next_interval_s": {
+          "default": 30,
+          "minimum": 1,
+          "title": "Next Interval S",
+          "type": "integer"
+        },
+        "resync": {
+          "default": false,
+          "title": "Resync",
+          "type": "boolean"
+        },
+        "rotate": {
+          "default": false,
+          "title": "Rotate",
+          "type": "boolean"
+        },
+        "clock": {
+          "format": "date-time",
+          "title": "Clock",
+          "type": "string"
+        }
+      },
+      "required": [
+        "clock"
+      ],
+      "title": "SyncAnswer",
+      "type": "object"
+    },
+    "TicketData": {
+      "description": "A ticket. Key: the ticket id as a decimal string.\n\n``title``, ``branch``, ``pr_url``, ``touches``, ``group``, ``release`` and every ``source_*``\nfield but ``source_system`` and ``source_type`` belong to the shared section ``tickets``\n(SPEC-R3-UI §4.3); they are ``null`` when the Bridge does not share it. ``source_*`` names the\nitem of another tracker the ticket came from, in that tracker's own words; ``group`` and\n``release`` name the sets the ticket belongs to. ``digest`` is a hash of the ticket text that\nan approval must name (SPEC-R3-UI §6.4); it reveals nothing of the text.\n``queue`` is the id of the ticket's queue, decided as for the planner; ``band`` follows\n``[intake] urgent_priority``.\n``state`` is one of torca's ticket states (``held``, ``ready``, ``claimed``, ``running``,\n``in_review``, ``done`` …); a receiver keeps a state it does not know.",
+      "properties": {
+        "id": {
+          "minimum": 1,
+          "title": "Id",
+          "type": "integer"
+        },
+        "project": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Project"
+        },
+        "repo": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The repository profile of the ticket: the same value as `project`.",
+          "title": "Repo"
+        },
+        "state": {
+          "minLength": 1,
+          "title": "State",
+          "type": "string"
+        },
+        "priority": {
+          "default": 0,
+          "title": "Priority",
+          "type": "integer"
+        },
+        "after": {
+          "items": {
+            "type": "integer"
+          },
+          "title": "After",
+          "type": "array"
+        },
+        "batch": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Batch"
+        },
+        "runs": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Runs",
+          "type": "integer"
+        },
+        "attempts": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Attempts",
+          "type": "integer"
+        },
+        "cost_usd": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cost Usd"
+        },
+        "waiting_reason": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Waiting Reason"
+        },
+        "author": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "`created_by`, e.g. `cli:…` or `cloud:…`.",
+          "title": "Author"
+        },
+        "digest": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Digest"
+        },
+        "created_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Created At"
+        },
+        "updated_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Updated At"
+        },
+        "title": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Title"
+        },
+        "branch": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Branch"
+        },
+        "pr_url": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Pr Url"
+        },
+        "touches": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Touches"
+        },
+        "source_system": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Source System"
+        },
+        "source_type": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Source Type"
+        },
+        "source_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Source Id"
+        },
+        "source_key": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Source Key"
+        },
+        "source_parent": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Source Parent"
+        },
+        "source_url": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Source Url"
+        },
+        "source_rev": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Source Rev"
+        },
+        "group": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Group"
+        },
+        "release": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Release"
+        },
+        "queue": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The id of the ticket queue (`tqueue`) the ticket is in.",
+          "title": "Queue"
+        },
+        "base": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The base branch the ticket's job clones from and its pull request targets: the ticket's own, else its queue's, else the project's `base_branch`.",
+          "title": "Base"
+        },
+        "base_source": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Where `base` came from: `ticket`, `queue:<name>` or `project`.",
+          "title": "Base Source"
+        },
+        "band": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "`urgent`, `high`, `normal` or `low`: the band of `priority` on this Bridge.",
+          "title": "Band"
+        },
+        "priority_set_by": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Who last set the priority by hand, e.g. `cli:…` or `cloud:…`.",
+          "title": "Priority Set By"
+        },
+        "priority_set_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Priority Set At"
+        },
+        "tracker_priority": {
+          "anyOf": [
+            {
+              "maxLength": 64,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The tracker's own priority word, such as `P1`, as the tracker gave it.",
+          "title": "Tracker Priority"
+        },
+        "follows_tracker": {
+          "default": false,
+          "description": "`priority` follows `tracker_priority` through the project's `tracker_priorities`; false once a person set it.",
+          "title": "Follows Tracker",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "id",
+        "state"
+      ],
+      "title": "TicketData",
+      "type": "object"
+    },
+    "TicketQueueData": {
+      "description": "A ticket queue, as ``torca queue list`` shows it. Key: the queue id (``q_...``).\n\n``share_pct`` is the queue's weight over the weights of the live queues of the same priority,\nas the planner shares. A deleted queue is sent with ``deleted_at`` while it can be restored\n(7 days), then removed. ``old_names`` maps each old name that still finds the queue to the\ntime it stops doing so. ``paused`` is true while a pause of ``queue:<id>`` holds.",
+      "properties": {
+        "id": {
+          "pattern": "^q_[a-z0-9]+$",
+          "title": "Id",
+          "type": "string"
+        },
+        "name": {
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "priority": {
+          "description": "`high`, `normal` or `low`.",
+          "minLength": 1,
+          "title": "Priority",
+          "type": "string"
+        },
+        "weight": {
+          "default": 1,
+          "minimum": 1,
+          "title": "Weight",
+          "type": "integer"
+        },
+        "share_pct": {
+          "default": 0.0,
+          "maximum": 100,
+          "minimum": 0,
+          "title": "Share Pct",
+          "type": "number"
+        },
+        "max_running": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "`null`: no limit.",
+          "title": "Max Running"
+        },
+        "route": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The route the queue was made for.",
+          "title": "Route"
+        },
+        "default": {
+          "type": "boolean",
+          "default": false,
+          "title": "Default"
+        },
+        "paused": {
+          "default": false,
+          "title": "Paused",
+          "type": "boolean"
+        },
+        "projects": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Projects",
+          "type": "array"
+        },
+        "running": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Running",
+          "type": "integer"
+        },
+        "ready": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Ready",
+          "type": "integer"
+        },
+        "held": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Held",
+          "type": "integer"
+        },
+        "in_review": {
+          "default": 0,
+          "description": "Tickets in review.",
+          "minimum": 0,
+          "title": "In Review",
+          "type": "integer"
+        },
+        "blocked": {
+          "default": 0,
+          "description": "Blocked tickets.",
+          "minimum": 0,
+          "title": "Blocked",
+          "type": "integer"
+        },
+        "stuck": {
+          "default": 0,
+          "description": "Ready tickets that wait, directly or through others, for a ticket that is blocked or cancelled, that does not exist, or in a cycle. Counts only.",
+          "minimum": 0,
+          "title": "Stuck",
+          "type": "integer"
+        },
+        "needs_attention": {
+          "default": false,
+          "description": "`blocked` or `stuck` is above 0.",
+          "title": "Needs Attention",
+          "type": "boolean"
+        },
+        "changed_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Changed At"
+        },
+        "changed_by": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Changed By"
+        },
+        "deleted_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Deleted At"
+        },
+        "closed_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "When the queue was closed; `null` while it is open. A closed queue has no share and is left out of `torca queue list`; it opens again when a ticket comes to it.",
+          "title": "Closed At"
+        },
+        "origin": {
+          "default": "person",
+          "description": "How the queue was made: `person` (`queue add`, the web request, a route, or a queue from before this field) or `handover` (a ticket named it). Only a hand-over's queue closes by itself.",
+          "title": "Origin",
+          "type": "string"
+        },
+        "old_names": {
+          "additionalProperties": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "title": "Old Names",
+          "type": "object"
+        },
+        "machines": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The machines it may use (`host:<name>`, `label:<label>`); `null`: any.",
+          "title": "Machines"
+        },
+        "machine_hosts": {
+          "description": "The hosts with a fresh report that match `machines` now (empty for any).",
+          "items": {
+            "type": "string"
+          },
+          "title": "Machine Hosts",
+          "type": "array"
+        },
+        "base": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The base branch of the queue's tickets that name none; `null`: the project's.",
+          "title": "Base"
+        },
+        "machines_ok": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Whether one of `machine_hosts` takes work now; `null` for any machine.",
+          "title": "Machines Ok"
+        },
+        "budget_day_usd": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The most dollars per day; `null`: no cap.",
+          "title": "Budget Day Usd"
+        },
+        "budget_day_jobs": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The most finished jobs per day; `null`: no cap.",
+          "title": "Budget Day Jobs"
+        },
+        "budget_month_usd": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The most dollars per month; `null`: no cap.",
+          "title": "Budget Month Usd"
+        },
+        "budget_month_jobs": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The most finished jobs per month; `null`: no cap.",
+          "title": "Budget Month Jobs"
+        },
+        "used_day_usd": {
+          "default": 0,
+          "description": "Dollars used in today's window.",
+          "minimum": 0,
+          "title": "Used Day Usd",
+          "type": "number"
+        },
+        "used_day_jobs": {
+          "default": 0,
+          "description": "Finished jobs in today's window.",
+          "minimum": 0,
+          "title": "Used Day Jobs",
+          "type": "integer"
+        },
+        "used_month_usd": {
+          "default": 0,
+          "description": "Dollars used this month.",
+          "minimum": 0,
+          "title": "Used Month Usd",
+          "type": "number"
+        },
+        "used_month_jobs": {
+          "default": 0,
+          "description": "Finished jobs this month.",
+          "minimum": 0,
+          "title": "Used Month Jobs",
+          "type": "integer"
+        },
+        "budget_resumes_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "While the queue is over a budget window: when the window ends and it starts tickets again; `null` otherwise.",
+          "title": "Budget Resumes At"
+        },
+        "tags": {
+          "description": "What the queue is about: sorted labels, at most 10. Tags decide nothing: the planner, the forecast, budgets and closing do not read them. A record without the field has none.",
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 10,
+          "title": "Tags",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "priority"
+      ],
+      "title": "TicketQueueData",
+      "type": "object"
+    },
+    "TicketTextData": {
+      "description": "Body and agent summary of a ticket, redacted. Key: the ticket id as a decimal string.",
+      "properties": {
+        "ticket_id": {
+          "minimum": 1,
+          "title": "Ticket Id",
+          "type": "integer"
+        },
+        "body": {
+          "default": "",
+          "title": "Body",
+          "type": "string"
+        },
+        "summary_md": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Summary Md"
+        },
+        "digest": {
+          "minLength": 1,
+          "title": "Digest",
+          "type": "string"
+        }
+      },
+      "required": [
+        "ticket_id",
+        "digest"
+      ],
+      "title": "TicketTextData",
+      "type": "object"
+    },
+    "Topic": {
+      "description": "Something a person is looking at now, e.g. ``log:<run id>`` (SPEC-R3-UI §3.4).\n\nThe name is ``<source>:<argument>``; the part before the first ``:`` picks the topic source.",
+      "properties": {
+        "name": {
+          "minLength": 1,
+          "pattern": "^[a-z][a-z0-9_.]*:",
+          "title": "Name",
+          "type": "string"
+        },
+        "since": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Since"
+        },
+        "args": {
+          "additionalProperties": true,
+          "title": "Args",
+          "type": "object"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "title": "Topic",
+      "type": "object"
+    }
+  }
+}

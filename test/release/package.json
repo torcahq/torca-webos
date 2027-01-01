@@ -1,0 +1,12 @@
+{
+  "name": "torca-webos-release-test",
+  "description": "What test/release/smoke.ts needs. Kept apart, so the app and its image never hold a browser.",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "browser": "playwright install --with-deps --only-shell chromium"
+  },
+  "dependencies": {
+    "playwright": "1.66.1"
+  }
+}
