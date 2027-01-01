@@ -1,0 +1,35 @@
+{
+  "as_of": "2026-12-17T09:41:12.000Z",
+  "job_key": "torca:00000000:tickets:112:r1",
+  "state": "live",
+  "heard_at": "2026-12-17T09:41:12.000Z",
+  "first": 0,
+  "live": true,
+  "end": false,
+  "held": 4,
+  "next": 4,
+  "lines": [
+    {
+      "n": 0,
+      "text": "09:40:58 INFO  claim ticket 112 for route default"
+    },
+    {
+      "n": 1,
+      "text": "09:41:01 INFO  worktree ready on worker-1"
+    },
+    {
+      "n": 2,
+      "text": "09:41:05 INFO  agent turn 1: reading the ticket"
+    },
+    {
+      "n": 3,
+      "text": "09:41:12 INFO  agent turn 2: running the tests"
+    }
+  ],
+  "marks": [
+    {
+      "n": 0,
+      "at": "2026-12-17T09:41:12.000Z"
+    }
+  ]
+}

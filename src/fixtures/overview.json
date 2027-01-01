@@ -1,0 +1,323 @@
+{
+  "as_of": "2026-12-01T12:00:00.000Z",
+  "project": null,
+  "sync": {
+    "state": "offline",
+    "bridge": "home",
+    "synced_at": "2026-12-01T12:00:00.000Z",
+    "age_s": 532,
+    "took_ms": 800,
+    "last_error": null,
+    "error_at": null,
+    "truncated": false,
+    "budgets_at": "2026-12-01T12:00:00.000Z"
+  },
+  "kpis": {
+    "slots": {
+      "used": 0,
+      "total": 32,
+      "hosts_reporting": 2,
+      "hosts": 2
+    },
+    "waiting": {
+      "ready_tickets": 0,
+      "unstarted_runs": 0
+    },
+    "needs_you": {
+      "tickets": 1
+    },
+    "runs_today": {
+      "since": "2026-12-01T00:00:00.000Z",
+      "total": 12,
+      "ok": 10,
+      "not_ok": 2
+    },
+    "cost_today": {
+      "since": "2026-12-01T00:00:00.000Z",
+      "usd": 11.9,
+      "tickets": 11
+    }
+  },
+  "running": [],
+  "needs_you": [
+    {
+      "id": 105,
+      "state": "blocked",
+      "title": "Keyboard access for the date picker",
+      "project": "api",
+      "priority": 70,
+      "tier": null,
+      "size": null,
+      "runs": 1,
+      "attempts": 1,
+      "external_ref": "example:105",
+      "after_ids": [],
+      "branch": null,
+      "pr_url": null,
+      "pr_state": null,
+      "cost_usd": 1.3,
+      "flags": [
+        "DECIDE: Keep the old picker for one more release, or remove it now?",
+        "GAP: Not tried with a screen reader."
+      ],
+      "created_at": "2026-12-01T00:50:00.000Z",
+      "updated_at": "2026-12-01T08:10:00.000Z",
+      "source": null,
+      "group": null,
+      "release": null
+    }
+  ],
+  "hosts": [
+    {
+      "name": "worker-1",
+      "status": "idle",
+      "bridge_id": "11111111-1111-4111-8111-111111111111",
+      "reason": null,
+      "accepting": true,
+      "draining": false,
+      "stale": false,
+      "slots_used": 0,
+      "slots_limit": 16,
+      "slots_max": 16,
+      "cpu_pct": 12.5,
+      "mem_pct": 41.0,
+      "memory_free_gb": 20.0,
+      "memory_total_gb": 32.0,
+      "busy": false,
+      "busy_reason": null,
+      "why": null,
+      "settings": {
+        "limit": 16,
+        "slots_mode": "auto",
+        "busy_above_pct": 70,
+        "resume_below_pct": 60,
+        "min_free_disk_gb": 20,
+        "min_free_ram_gb": 4,
+        "start_step": 2,
+        "start_settle_s": 60,
+        "capabilities": [
+          "claude",
+          "git"
+        ],
+        "allowed_repos": [
+          "example-org/web"
+        ],
+        "from_file": [
+          "limit",
+          "allowed_repos"
+        ]
+      },
+      "scratch_free_gb": 200.0,
+      "report_age_s": 6,
+      "runners": [
+        {
+          "name": "claude",
+          "available": true,
+          "authenticated": true,
+          "auth_failed_at": null,
+          "version": "2.1.4",
+          "type": "claude_agent"
+        }
+      ],
+      "tools": {
+        "ok": false,
+        "text": "missing: bun, psql (route web)"
+      },
+      "seen_at": "2026-12-01T12:00:00.000Z",
+      "report_at": "2026-12-01T12:00:00.000Z",
+      "version": "0.19.2",
+      "disk_total_gb": 480.0
+    },
+    {
+      "name": "worker-2",
+      "status": "idle",
+      "bridge_id": "11111111-1111-4111-8111-111111111111",
+      "reason": null,
+      "accepting": true,
+      "draining": false,
+      "stale": false,
+      "slots_used": 0,
+      "slots_limit": 16,
+      "slots_max": null,
+      "cpu_pct": null,
+      "mem_pct": null,
+      "memory_free_gb": 40.0,
+      "memory_total_gb": 64.0,
+      "busy": null,
+      "busy_reason": null,
+      "why": null,
+      "settings": null,
+      "scratch_free_gb": 400.0,
+      "report_age_s": 24,
+      "runners": [
+        {
+          "name": "claude",
+          "available": true,
+          "authenticated": true,
+          "auth_failed_at": null,
+          "version": "2.1.4",
+          "type": "claude_agent"
+        }
+      ],
+      "tools": null,
+      "seen_at": "2026-12-01T12:00:00.000Z",
+      "report_at": "2026-12-01T12:00:00.000Z",
+      "version": "0.19.2",
+      "disk_total_gb": 480.0
+    }
+  ],
+  "latest_runs": [
+    {
+      "job_key": "torca:00000000:tickets:112:r1",
+      "run_id": "00000000-0000-4000-8000-000000001121",
+      "ticket_id": 112,
+      "title": "Add CSV export to the invoice list",
+      "ticket_state": "in_review",
+      "project": "web",
+      "attempt": "r1",
+      "runner": "claude",
+      "route": "default",
+      "host": "worker-1",
+      "state": "completed",
+      "active": false,
+      "phase": null,
+      "stage": null,
+      "started_at": "2026-12-01T11:30:00.000Z",
+      "duration_s": 240,
+      "run_url": "http://192.0.2.1:4210/runs/flow-run/00000000-0000-4000-8000-000000001121"
+    },
+    {
+      "job_key": "torca:00000000:tickets:111:r1",
+      "run_id": "00000000-0000-4000-8000-000000001111",
+      "ticket_id": 111,
+      "title": "Fix the time zone of the daily summary",
+      "ticket_state": "in_review",
+      "project": "api",
+      "attempt": "r1",
+      "runner": "claude",
+      "route": "default",
+      "host": "worker-2",
+      "state": "completed",
+      "active": false,
+      "phase": null,
+      "stage": null,
+      "started_at": "2026-12-01T11:00:00.000Z",
+      "duration_s": 270,
+      "run_url": "http://192.0.2.1:4210/runs/flow-run/00000000-0000-4000-8000-000000001111"
+    },
+    {
+      "job_key": "torca:00000000:tickets:110:r1",
+      "run_id": "00000000-0000-4000-8000-000000001101",
+      "ticket_id": 110,
+      "title": "Show the reason of a refused sign-in",
+      "ticket_state": "done",
+      "project": "web",
+      "attempt": "r1",
+      "runner": "claude",
+      "route": "default",
+      "host": "worker-1",
+      "state": "completed",
+      "active": false,
+      "phase": null,
+      "stage": null,
+      "started_at": "2026-12-01T10:30:00.000Z",
+      "duration_s": 300,
+      "run_url": "http://192.0.2.1:4210/runs/flow-run/00000000-0000-4000-8000-000000001101"
+    },
+    {
+      "job_key": "torca:00000000:tickets:109:r2",
+      "run_id": "00000000-0000-4000-8000-000000001092",
+      "ticket_id": 109,
+      "title": "Search by customer number",
+      "ticket_state": "done",
+      "project": "api",
+      "attempt": "r2",
+      "runner": "claude",
+      "route": "default",
+      "host": "worker-2",
+      "state": "completed",
+      "active": false,
+      "phase": null,
+      "stage": null,
+      "started_at": "2026-12-01T10:00:00.000Z",
+      "duration_s": 330,
+      "run_url": "http://192.0.2.1:4210/runs/flow-run/00000000-0000-4000-8000-000000001092"
+    },
+    {
+      "job_key": "torca:00000000:tickets:109:r1",
+      "run_id": "00000000-0000-4000-8000-000000001091",
+      "ticket_id": 109,
+      "title": "Search by customer number",
+      "ticket_state": "done",
+      "project": "api",
+      "attempt": "r1",
+      "runner": "claude",
+      "route": "default",
+      "host": "worker-2",
+      "state": "crashed",
+      "active": false,
+      "phase": null,
+      "stage": null,
+      "started_at": "2026-12-01T09:40:00.000Z",
+      "duration_s": 330,
+      "run_url": "http://192.0.2.1:4210/runs/flow-run/00000000-0000-4000-8000-000000001091"
+    },
+    {
+      "job_key": "torca:00000000:tickets:108:r1",
+      "run_id": "00000000-0000-4000-8000-000000001081",
+      "ticket_id": 108,
+      "title": "Resize images in the background",
+      "ticket_state": "done",
+      "project": "web",
+      "attempt": "r1",
+      "runner": "claude",
+      "route": "default",
+      "host": "worker-1",
+      "state": "completed",
+      "active": false,
+      "phase": null,
+      "stage": null,
+      "started_at": "2026-12-01T09:30:00.000Z",
+      "duration_s": 360,
+      "run_url": "http://192.0.2.1:4210/runs/flow-run/00000000-0000-4000-8000-000000001081"
+    },
+    {
+      "job_key": "torca:00000000:tickets:106:r1",
+      "run_id": "00000000-0000-4000-8000-000000001061",
+      "ticket_id": 106,
+      "title": "Remove the old settings page",
+      "ticket_state": "done",
+      "project": "web",
+      "attempt": "r1",
+      "runner": "claude",
+      "route": "default",
+      "host": "worker-1",
+      "state": "completed",
+      "active": false,
+      "phase": null,
+      "stage": null,
+      "started_at": "2026-12-01T08:30:00.000Z",
+      "duration_s": 420,
+      "run_url": "http://192.0.2.1:4210/runs/flow-run/00000000-0000-4000-8000-000000001061"
+    },
+    {
+      "job_key": "torca:00000000:tickets:105:r1",
+      "run_id": "00000000-0000-4000-8000-000000001051",
+      "ticket_id": 105,
+      "title": "Keyboard access for the date picker",
+      "ticket_state": "blocked",
+      "project": "api",
+      "attempt": "r1",
+      "runner": "claude",
+      "route": "default",
+      "host": "worker-2",
+      "state": "failed",
+      "active": false,
+      "phase": null,
+      "stage": null,
+      "started_at": "2026-12-01T08:00:00.000Z",
+      "duration_s": 450,
+      "run_url": "http://192.0.2.1:4210/runs/flow-run/00000000-0000-4000-8000-000000001051"
+    }
+  ]
+}

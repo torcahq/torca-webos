@@ -1,0 +1,15 @@
+.git
+.github
+.next
+node_modules
+data
+.env*
+.playwright-mcp
+._*
+.DS_Store
+test
+*.md
+Dockerfile
+.dockerignore
+release
+docker-compose.yml

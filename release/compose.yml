@@ -1,0 +1,73 @@
+# torca webOS: download this file, then run:  docker compose up -d --wait
+# Then read the setup code:                    docker compose logs web
+# Open http://localhost:3310 (or the port you chose).
+#
+# What runs: the web app and a Postgres database.
+# Where the data is: two Docker volumes, torca-webos_db (the database)
+# and torca-webos_keys (the app's keys). Keep both when you update or back up.
+#
+# Port:    PORT=4000 docker compose up -d --wait
+# Address: set TORCA_WEB_URL to the address people will type, for example
+#          the https address of your proxy. It is the default below only
+#          for this machine. Put both in a file named .env next to this one.
+# Your own Postgres: delete the whole `db` service and the `depends_on`
+#          block, then set DATABASE_URL below to your database.
+name: torca-webos
+
+services:
+  web:
+    image: ghcr.io/torcahq/torca-webos:1
+    restart: unless-stopped
+    ports:
+      # This machine only. For other machines, put an https proxy in front.
+      - "127.0.0.1:${PORT:-3310}:3310"
+    environment:
+      DATABASE_URL: postgres://torca:torca@db:5432/torca
+      TORCA_WEB_URL: ${TORCA_WEB_URL:-http://localhost:${PORT:-3310}}
+      # the port on this machine, for the SSH tunnel command the app shows
+      TORCA_WEB_PORT: ${PORT:-3310}
+    volumes:
+      - keys:/data
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO /dev/null http://127.0.0.1:3310/healthz || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 60s
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+
+  db:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    # The password is the fixed word "torca". The database has no port outside
+    # this compose network, so nothing else can reach it, and a generated
+    # password would lock you out if you lost a file. If you ever publish its
+    # port, first change the password (ALTER ROLE torca PASSWORD '...'), then
+    # change DATABASE_URL to match.
+    environment:
+      POSTGRES_USER: torca
+      POSTGRES_PASSWORD: torca
+      POSTGRES_DB: torca
+    volumes:
+      - db:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U torca"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+
+volumes:
+  keys:
+  db:
